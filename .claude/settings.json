@@ -1,13 +1,10 @@
 {
-  "permissions": {
-    "allow": [
-      "Bash(npm test)"
-    ],
-    "ask": [
-      "Bash(git push *)"
-    ],
-    "deny": [
-      "Read(./.env)"
-    ]
-  }
+    "permissions": {
+        "allow": ["Bash(npm test)"],
+        "ask": ["Bash(git push *)"],
+        "deny": ["Read(./.env)"]
+    },
+    "enabledPlugins": {
+        "frontend-design@anthropic-plugin-directory": true
+    }
 }
