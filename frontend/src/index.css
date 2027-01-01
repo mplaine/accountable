@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource/instrument-serif/latin-400.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-sea-green: #06d6a0;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  /* The dark forms of Cerulean and Raspberry. Both are readable as text and under white text. */
+  --color-cerulean: #0f789b;
+  --color-raspberry: #c63b5c;
+  --color-midnight: #073b4c;
+  --color-sea-mist: #cdd8db;
+  --color-page: #f0f4f5;
+  --color-lane: #e1e9eb;
+  --color-quiet: #456672;
+  /* The outline of a field. It measures 3.3:1 on white. */
+  --color-field: #7a929b;
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+  }
+  body {
+    font: 400 14px/1.45 var(--font-sans);
+    color: var(--color-midnight);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-midnight);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+    letter-spacing: -0.03em;
+  }
+  .panel {
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px 24px;
+  }
+  .link {
+    color: var(--color-cerulean);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* The drag library waits for the end of a movement, so a movement stays, but nobody can see it.
+   The rule names only the parts that move. On every element, it would delay each change of size,
+   and the drag library would then measure a wrong place. */
+@media (prefers-reduced-motion: reduce) {
+  [data-rfd-draggable-id],
+  [data-sonner-toaster] * {
+    transition-duration: 0.001s !important;
+    animation-duration: 0.001s !important;
+  }
+}

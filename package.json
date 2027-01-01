@@ -1,0 +1,25 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others --names backend,frontend \"uv run uvicorn backend.app:app --host 127.0.0.1 --port 8000\" \"npm run dev --workspace frontend\"",
+    "test": "npm run typecheck && npm run test:unit --workspace frontend && uv run pytest && playwright test --config e2e",
+    "typecheck": "npm run typecheck --workspace frontend && tsc --project e2e",
+    "seed": "uv run python -m backend.commands seed",
+    "empty": "uv run python -m backend.commands empty"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2"
+  }
+}

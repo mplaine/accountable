@@ -1,3 +1,58 @@
-`docs/intent.md` holds the agreed intent for the MVP. `docs/spec.md` holds the agreed spec. `docs/mockups/` holds four mockups, and the app follows `d-combined.html`. `docs/plan.md` holds the plan for the build, in ten phases. No code exists yet.
+# Status
 
-Next: the project owner reviews the plan. Then build phase 1.
+The MVP works, and it covers all ten phases of `docs/plan.md`. The project owner now uses the app and decides whether it is ready.
+
+- `docs/intent.md` holds the agreed intent, and `docs/spec.md` holds the agreed spec.
+- `docs/plan.md` holds the plan for the build.
+- `docs/mockups/` holds four mockups. The app follows `d-combined.html`.
+
+## Set up Accountable
+
+You need Node.js 24 or later, [uv](https://docs.astral.sh/uv/) and Google Chrome. Only this step needs the internet.
+
+1. Run `npm install`.
+2. Run `uv sync`.
+
+## Run Accountable
+
+1. Run `npm run dev`.
+2. Open `http://localhost:5173` in Chrome.
+3. To stop Accountable, press Control and C in the terminal.
+
+The first start makes the file `data/accountable.db` and fills it with sample data. Every later start keeps your records. Git ignores this file, so make your own copy of it if the records matter to you.
+
+If port 5173 or port 8000 is in use, the command stops and names the port.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the backend and the frontend together |
+| `npm test` | Runs the type check and the three test suites, and stops at the first failure |
+| `npm run seed` | Replaces all data with the sample data |
+| `npm run empty` | Removes every record |
+
+`seed` and `empty` count the records first, and they continue only if you type `yes`. They keep no copy of the records. Both commands work while Accountable runs. Refresh the page to see the result.
+
+`npm test` takes about one minute. It uses its own databases in the temporary folder of the computer, so it never changes your data. It also works while Accountable runs, because it uses ports 5183 to 5185 and 8010 to 8012.
+
+Set `ACCOUNTABLE_DB` to the path of a file if you want another database.
+
+## Limits
+
+- Accountable serves one person on one computer. It has no sign-in, and other devices cannot open it.
+- We tested it only on a Mac with Google Chrome. Nobody has tested Windows or Linux yet.
+- The smallest window is 1280 by 720 px.
+- A name or another short text has at most 200 characters. Notes and descriptions have at most 5,000.
+- The value of a deal is a whole number of dollars, and at most $999,999,999.
+- A date is in the years 2000 to 2100.
+- A date field shows the date in the format of the computer. Every other date looks like `Jan 5, 2027`.
+- Accountable has no tool that changes the tables of a saved database. Before you change a table in `backend/db.py`, add such a tool, or start with a new file.
+
+## Speed
+
+We measured the app with 1,000 organizations, 1,000 contacts and 1,000 deals, on the Mac of the project owner. The slowest screen opened in 0.35 seconds, and the slowest search took 0.06 seconds. `e2e/speed.spec.ts` measures both again in each test run.
+
+## Later
+
+Supabase will provide sign-in and the database, and the app will run on Render. The MVP contains none of this.
