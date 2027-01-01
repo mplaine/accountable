@@ -71,3 +71,7 @@ We measured the app with 1,000 organizations, 1,000 contacts and 1,000 deals, on
 ## Later
 
 Supabase will provide sign-in and the database, and the app will run on Render. The MVP contains none of this.
+
+## Ideas for later
+
+- Pipeline: add a light red background color to the cards of late deals.
