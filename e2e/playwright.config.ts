@@ -17,7 +17,10 @@ export default defineConfig({
   fullyParallel: true,
   // A forgotten `test.only` fails the run, because it would hide the other tests.
   forbidOnly: true,
-  reporter: "list",
+  // CI uploads the HTML report when a test fails.
+  reporter: process.env.CI
+    ? [["list"], ["html", { outputFolder: "../playwright-report" }]]
+    : "list",
   timeout: 30_000,
   expect: { timeout: 5_000 },
   use: {

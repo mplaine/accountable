@@ -38,6 +38,8 @@ Three hooks run on their own:
 
 `.claude/settings.json` turns on the two hooks of Claude Code. Other coding agents do not run them, but the commit hook works with every agent.
 
+On every push to any branch, GitHub Actions runs the job `check` in `.github/workflows/ci.yml`. The job scans the repo for secrets first, and then it runs `npm run check`. So it also finds a problem in a commit that skipped the commit hook. If an end-to-end test fails, the run keeps the Playwright report as a file to download. The job needs no secrets.
+
 `tsc` comes from TypeScript 7, in the package `@typescript/native`. That version has no API for other tools, so the package `typescript` holds TypeScript 6 for ESLint. When `typescript-eslint` supports TypeScript 7, one package is enough.
 
 ESLint 10 needs `eslint-plugin-jsx-a11y-x` for the accessibility rules, because the older `eslint-plugin-jsx-a11y` stops at ESLint 9.

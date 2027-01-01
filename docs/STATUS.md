@@ -6,7 +6,7 @@ The MVP works, and it covers all ten phases of `docs/changes/mvp/plan.md`. The p
 - `docs/changes/` has a folder for each change, with its intent and its plan. `docs/changes/mvp/` holds those of the MVP.
 - `docs/STANDARDS.md` holds the coding guidelines. Each review checks the change against them.
 - `npm run check` passes. It checks the code and runs every test, and no rule is switched off. ESLint leaves out `e2e/`, because Playwright needs a pattern that one of its rules refuses.
-- Three hooks run on their own: one before each commit, and two in Claude Code. `docs/TECH_STACK.md` describes them.
+- Three hooks run on their own: one before each commit, and two in Claude Code. GitHub Actions runs the checks on each push. `docs/TECH_STACK.md` describes them.
 - `docs/mockups/` holds four mockups. The app follows `d-combined.html`.
 - The dashboard and the pipeline match that mockup, except in two places where `docs/spec.md` decides. Links in the dashboard lists are blue with an underline, and the revenue chart shows `$14.2K` and not `$14K`.
 
