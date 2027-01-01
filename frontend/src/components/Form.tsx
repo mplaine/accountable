@@ -8,6 +8,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { ApiError } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -31,11 +32,9 @@ export function FormDialog({ title, onSave, onClose, children }: Props) {
   const [message, setMessage] = useState("");
 
   function show(wrong: Record<string, string>) {
-    setErrors(wrong);
-    // The focus goes to the first wrong field, after the messages appear.
-    requestAnimationFrame(() =>
-      form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(),
-    );
+    // React draws the messages at once, so that the first wrong field can take the focus.
+    flushSync(() => setErrors(wrong));
+    form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
   }
 
   async function save(event: FormEvent) {
