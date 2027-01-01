@@ -348,7 +348,11 @@ describe("the form of a deal", () => {
       deal(),
       new Failure(422, {
         message: "Nothing was saved. Correct the marked fields.",
-        fields: { contact_id: "Choose a contact from the list.", stage: "Choose a stage." },
+        fields: {
+          contact_id: "Choose a contact from the list.",
+          stage: "Choose a stage.",
+          expected_close_date: "Enter a date from 2000 to 2100.",
+        },
       }),
     );
 
@@ -360,6 +364,9 @@ describe("the form of a deal", () => {
     );
     expect(form.getByRole("combobox", { name: "Stage" })).toHaveAccessibleDescription(
       "Choose a stage.",
+    );
+    expect(form.getByLabelText("Expected close")).toHaveAccessibleDescription(
+      "Enter a date from 2000 to 2100.",
     );
   });
 });

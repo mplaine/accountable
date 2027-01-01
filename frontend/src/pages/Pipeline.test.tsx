@@ -88,6 +88,14 @@ function holdMove(id: number) {
   return resolve;
 }
 
+/** Make a real move, and check that it is the only one that the app saves. An earlier move would come first. */
+async function expectNoEarlierSave(sent: ReturnType<typeof openApp>["sent"]) {
+  pickUp("Website rebuild");
+  press("ArrowRight", " ");
+  await readAgain(sent);
+  expectSent(sent("POST", "/deals/1/move"), { stage: "Qualified", above: null });
+}
+
 /** After a save, the board reads the deals for the second time. */
 const readAgain = (sent: ReturnType<typeof openApp>["sent"]) =>
   waitFor(() => expect(sent("GET", "/deals")).toHaveLength(2));
@@ -300,27 +308,29 @@ describe("a move with the keyboard", () => {
   });
 
   it("ends with Escape, which puts the card back and saves nothing", async () => {
-    const { sent } = await openPipeline([first, second]);
+    const { sent } = await openPipeline([first, second], {
+      "POST /deals/1/move": { deal: first, new_customer: null },
+    });
 
     pickUp("Website rebuild");
     press("ArrowDown", "Escape");
     // The card slides back. jsdom never ends a slide, so the test does.
     fireEvent.transitionEnd(card("Website rebuild"), { propertyName: "transform" });
 
-    expect(await screen.findByText(/Movement cancelled/)).toBeInTheDocument();
     expect(cards("New")).toEqual(["Website rebuild", "Clinic move"]);
-    expect(sent("POST", "/deals/1/move")).toEqual([]);
+    await expectNoEarlierSave(sent);
   });
 
   it("back to the same place saves nothing", async () => {
-    const { sent } = await openPipeline([first, second]);
+    const { sent } = await openPipeline([first, second], {
+      "POST /deals/1/move": { deal: first, new_customer: null },
+    });
 
     pickUp("Website rebuild");
     press("ArrowDown", "ArrowUp", " ");
 
-    expect(await screen.findByText(/You have dropped the item/)).toBeInTheDocument();
     expect(cards("New")).toEqual(["Website rebuild", "Clinic move"]);
-    expect(sent("POST", "/deals/1/move")).toEqual([]);
+    await expectNoEarlierSave(sent);
   });
 });
 

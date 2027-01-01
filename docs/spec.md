@@ -187,7 +187,7 @@ The edit form fills in the new probability and the new date when the salesperson
 - **Q4.** Only the computer that runs Accountable can open it. Other devices and other websites cannot reach the data.
 - **Q5.** After the first-time setup, Accountable works with no internet connection. It sends no request to any other computer.
 - **Q6.** No screen causes an error in the browser console.
-- **Q7.** The commands and the code suit Mac, Linux and Windows, but we have tested Accountable only on a Mac. Google Chrome is the supported browser.
+- **Q7.** The commands and the code suit Mac, Linux and Windows. `docs/STATUS.md` says which of them we have tested. Google Chrome is the supported browser.
 
 ## Design
 

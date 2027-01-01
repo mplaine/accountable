@@ -3,7 +3,7 @@
 The MVP works, and it covers all ten phases of `docs/changes/mvp/plan.md`. The project owner now uses the app and decides whether it is ready.
 
 - `docs/spec.md` describes the whole product as it is today.
-- `docs/changes/` has a folder for each change, with its intent and its plan. `docs/changes/mvp/` holds those of the MVP.
+- `docs/changes/` has a folder for each change, with its intent and its plan. `docs/changes/mvp/` holds those of the MVP, and `docs/changes/harness/` holds those of the checks, the hooks and CI.
 - `docs/STANDARDS.md` holds the coding guidelines. Each review checks the change against them.
 - `docs/IMPROVE.md` says how to improve the harness before each merge.
 - `npm run check` passes. It checks the code and runs every test, and no rule is switched off. ESLint leaves out `e2e/`, because Playwright needs a pattern that one of its rules refuses.
@@ -42,7 +42,7 @@ If port 5173 or port 8000 is in use, the command stops and names the port.
 
 `seed` and `empty` count the records first, and they continue only if you type `yes`. They keep no copy of the records. Both commands work while Accountable runs. Refresh the page to see the result.
 
-`npm run check` and `npm test` each take about one minute. They also fail if someone leaves a `test.only` in a test file, because that would hide the other tests. The tests use their own databases in the temporary folder of the computer, so they never change your data. They also work while Accountable runs, because they use ports 5183 to 5185 and 8010 to 8012.
+`npm run check` and `npm test` each take about one minute. They also fail if someone leaves a `test.only` in a test file, because that would hide the other tests. The tests use their own databases in the temporary folder of the computer, so they never change your data. They also work while Accountable runs, because they use ports 5183 to 5185 and 8010 to 8012. Two runs of `npm run check` cannot overlap, because they need the same ports. `npm run check:quick` can overlap with any run.
 
 Set `ACCOUNTABLE_DB` to the path of a file if you want another database.
 
@@ -70,6 +70,17 @@ We reviewed the `mvp` branch against `docs/REVIEW.md` two times on January 1, 20
 | On the pipeline, Tab stopped at the card list of each column, and the list showed no outline (Q2). | Important | Fixed |
 | After a delete on the page of a record, the page read the record again and caused an error in the console (Q6). | Important | Fixed |
 | The form refused a website that starts with `HTTPS://`, but the backend accepts it (O1). | Nit | Fixed |
+
+We reviewed the `harness` branch on the same day. We found no problem in the app. We found six problems in the docs, the checks and the tests, and fixed them all.
+
+| Problem | Level | State |
+|---|---|---|
+| The change had no folder in `docs/changes/`. | Important | Fixed |
+| `docs/spec.md` still said that we tested only on a Mac (Q7). | Nit | Fixed |
+| When two runs of the unit tests overlapped, one of them could fail. | Nit | Fixed |
+| CI did not compare the gitleaks download with its checksum. | Nit | Fixed |
+| The name of a test promised a check of the date, but the test did not make it. | Nit | Fixed |
+| Two tests waited for a text of the drag library, so an upgrade could break them. | Nit | Fixed |
 
 ## Speed
 

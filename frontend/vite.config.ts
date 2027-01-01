@@ -36,6 +36,8 @@ export default defineConfig({
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/test/**"],
       reporter: "text",
+      // Each run has a folder of its own, so two runs can overlap.
+      reportsDirectory: `coverage/${process.pid}`,
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
     },
   },

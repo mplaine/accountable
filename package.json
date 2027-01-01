@@ -18,7 +18,7 @@
     "typecheck": "npm run typecheck --workspace frontend && tsc --project e2e && uv run ty check backend e2e",
     "secrets": "gitleaks git --redact --no-banner && gitleaks dir --redact --no-banner --config .gitleaks-files.toml",
     "test": "npm run typecheck && npm run test:unit && npm run test:e2e",
-    "test:unit": "npm run test:unit --workspace frontend && uv run pytest --cov",
+    "test:unit": "npm run test:unit --workspace frontend && uv run python -m backend.tests",
     "test:e2e": "playwright test --config e2e",
     "seed": "uv run python -m backend.commands seed",
     "empty": "uv run python -m backend.commands empty"
