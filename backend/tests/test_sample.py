@@ -50,7 +50,9 @@ def check(today):
     assert sum(day < today for day in expected) >= 3
     assert len({month(day) for day in expected if day > today}) >= 2
 
-    follow_ups = [one["follow_up_date"] for one in activities if one["follow_up_date"] and not one["done"]]
+    follow_ups = [
+        one["follow_up_date"] for one in activities if one["follow_up_date"] and not one["done"]
+    ]
     assert sum(day < today for day in follow_ups) >= 3
     assert sum(today <= day <= today + timedelta(days=7) for day in follow_ups) >= 3
 

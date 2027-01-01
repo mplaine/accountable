@@ -10,15 +10,21 @@ def owners(client):
     priya = client.post("/api/contacts", json={"name": "Priya Shah"}).json()["id"]
     jonah = client.post("/api/contacts", json={"name": "Jonah Reyes"}).json()["id"]
     deal = {"stage": "New", "value": 1000}
-    hers = client.post("/api/deals", json={"name": "Website rebuild", "contact_id": priya, **deal}).json()["deal"]["id"]
-    his = client.post("/api/deals", json={"name": "Backup service", "contact_id": jonah, **deal}).json()["deal"]["id"]
+    hers = client.post(
+        "/api/deals", json={"name": "Website rebuild", "contact_id": priya, **deal}
+    ).json()["deal"]["id"]
+    his = client.post(
+        "/api/deals", json={"name": "Backup service", "contact_id": jonah, **deal}
+    ).json()["deal"]["id"]
     return {"priya": priya, "jonah": jonah, "hers": hers, "his": his}
 
 
 @pytest.fixture
 def log(client):
     def log(**fields):
-        return client.post("/api/activities", json={"type": "Call", "description": "Agreed the price"} | fields)
+        return client.post(
+            "/api/activities", json={"type": "Call", "description": "Agreed the price"} | fields
+        )
 
     return log
 
@@ -26,7 +32,10 @@ def log(client):
 def test_an_activity_with_no_time_gets_the_present_time(log, owners):
     entry = log(contact_id=owners["priya"]).json()
     assert datetime.fromisoformat(entry["at"]) == db.now()
-    assert entry.items() >= {"kind": "activity", "type": "Call", "follow_up_date": None, "done": False}.items()
+    assert (
+        entry.items()
+        >= {"kind": "activity", "type": "Call", "follow_up_date": None, "done": False}.items()
+    )
 
 
 def test_a_time_with_a_zone_becomes_utc(log, owners):
@@ -39,6 +48,7 @@ def test_a_time_with_a_zone_becomes_utc(log, owners):
     [
         ("happened_at", "2027-01-14T20:01:00Z"),
         ("happened_at", "2027-01-01T09:30:00"),
+        ("happened_at", None),
         ("description", "  "),
         ("description", "x" * 5001),
         ("type", "Visit"),
@@ -67,9 +77,16 @@ def test_the_timeline_of_a_contact_holds_their_deals_and_nobody_elses(client, lo
     client.post(f"/api/deals/{owners['hers']}/move", json={"stage": "Qualified", "above": None})
 
     timeline = client.get(f"/api/contacts/{owners['priya']}/timeline").json()
-    assert [one.get("description") or f"{one['from_stage']} to {one['to_stage']}" for one in timeline] == ["New to Qualified", "Third", "Second", "First"]
+    assert [
+        one.get("description") or f"{one['from_stage']} to {one['to_stage']}" for one in timeline
+    ] == ["New to Qualified", "Third", "Second", "First"]
     assert [one["kind"] for one in timeline] == ["stage_change", "activity", "activity", "activity"]
-    assert [one["deal_name"] for one in timeline] == ["Website rebuild", "Website rebuild", None, None]
+    assert [one["deal_name"] for one in timeline] == [
+        "Website rebuild",
+        "Website rebuild",
+        None,
+        None,
+    ]
     assert [one["deal_id"] for one in timeline] == [owners["hers"], owners["hers"], None, None]
 
     assert len(client.get(f"/api/deals/{owners['hers']}/timeline").json()) == 2
@@ -94,7 +111,11 @@ def test_an_activity_can_be_changed_and_deleted(client, log, owners):
 def test_a_new_follow_up_date_opens_the_follow_up_again(client, log, owners):
     entry = log(deal_id=owners["hers"], follow_up_date="2027-01-20").json()
     client.patch(f"/api/activities/{entry['id']}", json={"done": True})
-    same = client.patch(f"/api/activities/{entry['id']}", json={"follow_up_date": "2027-01-20"}).json()
+    same = client.patch(
+        f"/api/activities/{entry['id']}", json={"follow_up_date": "2027-01-20"}
+    ).json()
     assert same["done"] is True
-    later = client.patch(f"/api/activities/{entry['id']}", json={"follow_up_date": "2027-02-20"}).json()
+    later = client.patch(
+        f"/api/activities/{entry['id']}", json={"follow_up_date": "2027-02-20"}
+    ).json()
     assert later["done"] is False

@@ -1,0 +1,9 @@
+# `npm run secrets` scans the files on disk with this config. It scans the git history without it,
+# so gitleaks still finds a .env file that somebody commits.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Git ignores .env, so the secrets of this computer belong there."
+paths = ['''^(\./)?\.env$''']

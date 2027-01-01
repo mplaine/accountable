@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import Connection, Select, bindparam, delete, insert, select, update
+from sqlalchemy import Connection, Select, bindparam, delete, select, update
 
 from backend import activities, db
-from backend.records import Id, activity_counts, check_links, one_or_404, require
+from backend.records import Id, activity_counts, add_record, check_links, one_or_404, require
 from backend.rules import CLOSED, STAGES, change_stage
 from backend.schemas import DealChange, FieldError, Move, NewDeal
 
@@ -30,13 +30,19 @@ def read(connection: Connection, number: int) -> dict:
 def column(connection: Connection, stage: str, without: int) -> list[int]:
     """Return the cards of a column from top to bottom, without one of them."""
     deals = db.deals.c
-    cards = select(deals.id).where(deals.stage == stage, deals.id != without).order_by(deals.position, deals.id)
+    cards = (
+        select(deals.id)
+        .where(deals.stage == stage, deals.id != without)
+        .order_by(deals.position, deals.id)
+    )
     return list(connection.scalars(cards))
 
 
 def number_cards(connection: Connection, cards: list[int]) -> None:
     connection.execute(
-        update(db.deals).where(db.deals.c.id == bindparam("card")).values(position=bindparam("place")),
+        update(db.deals)
+        .where(db.deals.c.id == bindparam("card"))
+        .values(position=bindparam("place")),
         [{"card": card, "place": place} for place, card in enumerate(cards)],
     )
 
@@ -49,7 +55,9 @@ def check_closed_fields(sent: dict, stage: str) -> None:
     """Check the two fields whose rules depend on the stage."""
     if stage in CLOSED:
         if sent.get("probability", STAGES[stage]) != STAGES[stage]:
-            raise FieldError("probability", "A won deal is always 100%, and a lost deal is always 0%.")
+            raise FieldError(
+                "probability", "A won deal is always 100%, and a lost deal is always 0%."
+            )
         if "closed_date" in sent and sent["closed_date"] is None:
             raise FieldError("closed_date", "Enter the day when the deal closed.")
     elif sent.get("closed_date") is not None:
@@ -69,7 +77,7 @@ def add(fields: NewDeal) -> dict:
         check_links(connection, sent)
         check_closed_fields(sent, fields.stage)
         row = {"probability": STAGES[fields.stage], "position": 0} | sent
-        number = connection.execute(insert(db.deals).values(row)).inserted_primary_key.id
+        number = add_record(connection, db.deals, row)
         return save_stage(connection, number, sent, new=True)
 
 
@@ -105,7 +113,9 @@ def change(number: Id, fields: DealChange) -> dict:
 def save_stage(connection: Connection, number: int, sent: dict, new: bool = False) -> dict:
     """Move a deal to the stage of the form. The probability and the date of the form win over the usual ones."""
     new_customer = change_stage(connection, number, sent["stage"], new=new)
-    by_hand = {name: sent[name] for name in ("probability", "closed_date") if sent.get(name) is not None}
+    by_hand = {
+        name: sent[name] for name in ("probability", "closed_date") if sent.get(name) is not None
+    }
     if by_hand:
         connection.execute(update(db.deals).where(db.deals.c.id == number).values(by_hand))
     to_top(connection, number, sent["stage"])

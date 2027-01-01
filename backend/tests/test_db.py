@@ -6,6 +6,7 @@ from sqlalchemy import delete, func, insert, inspect, select, update
 from sqlalchemy.exc import IntegrityError
 
 from backend import db, sample
+from backend.records import add_record
 
 
 def count(table):
@@ -14,7 +15,12 @@ def count(table):
 
 
 DEAL = {"name": "Website rebuild", "stage": "New", "value": 1000, "probability": 5, "position": 0}
-ACTIVITY = {"type": "Call", "description": "Agreed the price", "happened_at": datetime(2027, 1, 14, tzinfo=UTC), "done": False}
+ACTIVITY = {
+    "type": "Call",
+    "description": "Agreed the price",
+    "happened_at": datetime(2027, 1, 14, tzinfo=UTC),
+    "done": False,
+}
 
 
 @pytest.mark.usefixtures("empty_database")
@@ -59,12 +65,17 @@ def test_a_second_start_keeps_every_change_and_adds_nothing(new_file):
     before = count(db.contacts)
     with db.transaction() as connection:
         connection.execute(delete(db.contacts).where(db.contacts.c.id == 1))
-        connection.execute(update(db.contacts).where(db.contacts.c.id == 2).values(name="Priya Shah"))
+        connection.execute(
+            update(db.contacts).where(db.contacts.c.id == 2).values(name="Priya Shah")
+        )
     db.engine(new_file).dispose()
     db.prepare()
     assert count(db.contacts) == before - 1
     with db.transaction() as connection:
-        assert connection.scalar(select(db.contacts.c.name).where(db.contacts.c.id == 2)) == "Priya Shah"
+        assert (
+            connection.scalar(select(db.contacts.c.name).where(db.contacts.c.id == 2))
+            == "Priya Shah"
+        )
 
 
 @pytest.mark.usefixtures("empty_database")
@@ -89,9 +100,9 @@ def test_a_first_start_that_fails_halfway_leaves_no_tables(monkeypatch):
 def test_the_number_of_a_deleted_record_never_returns():
     db.prepare()
     with db.transaction() as connection:
-        last = connection.scalar(select(func.max(db.deals.c.id)))
+        last = connection.scalars(select(func.max(db.deals.c.id))).one()
         connection.execute(delete(db.deals).where(db.deals.c.id == last))
-        assert connection.execute(insert(db.deals), DEAL).inserted_primary_key.id == last + 1
+        assert add_record(connection, db.deals, DEAL) == last + 1
         db.replace_all(connection, sample.build(db.today()))
         assert connection.scalar(select(func.min(db.deals.c.id))) == last + 2
         # The links still lead to the right records.

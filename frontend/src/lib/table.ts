@@ -9,7 +9,6 @@ import {
   rowSortingFeature,
   tableFeatures,
   type ColumnDef,
-  type TableOptions,
 } from "@tanstack/react-table";
 import type { ReactNode } from "react";
 
@@ -40,16 +39,23 @@ export type Column<Row> = {
 
 const words = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
-const lower = (value: unknown) => String(value ?? "").trim().toLowerCase();
+const lower = (value: unknown) =>
+  String(value ?? "")
+    .trim()
+    .toLowerCase();
 
 /** The options that make the search cover the text columns only. */
-export const searchOnly: Pick<TableOptions<typeof features, any>, "getColumnCanGlobalFilter" | "globalFilterFn"> = {
+export const searchOnly = {
   // Without this option, an empty value in the first row turns the search of that column off.
   getColumnCanGlobalFilter: () => true,
-  globalFilterFn: (row, id, search) => lower(row.getValue(id)).includes(lower(search)),
+  // The type of the row names only what the search needs, so the options fit a table of any record.
+  globalFilterFn: (row: { getValue: (id: string) => unknown }, id: string, search: unknown) =>
+    lower(row.getValue(id)).includes(lower(search)),
 };
 
-export const toColumns = <Row extends object>(columns: Column<Row>[]): ColumnDef<typeof features, Row>[] =>
+export const toColumns = <Row extends object>(
+  columns: Column<Row>[],
+): ColumnDef<typeof features, Row>[] =>
   columns.map(({ id, header, value, text, order }) => ({
     id,
     header,

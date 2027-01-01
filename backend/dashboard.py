@@ -20,11 +20,20 @@ def dashboard() -> dict:
     today = db.today()
     with db.transaction() as connection:
         deals = db.deals.c
-        open_deals = connection.execute(select(deals.value, deals.probability).where(deals.stage.not_in(CLOSED))).all()
+        open_deals = connection.execute(
+            select(deals.value, deals.probability).where(deals.stage.not_in(CLOSED))
+        ).all()
         return {
             "today": today,
             "has_records": connection.scalar(
-                select(or_(*(exists().where(table.c.id > 0) for table in (db.organizations, db.contacts, db.deals))))
+                select(
+                    or_(
+                        *(
+                            exists().where(table.c.id > 0)
+                            for table in (db.organizations, db.contacts, db.deals)
+                        )
+                    )
+                )
             ),
             "won_months": won_months(connection, today),
             "open_value": sum(value for value, _ in open_deals),
@@ -45,13 +54,19 @@ def won_months(connection: Connection, today: date) -> list[dict]:
         key = f"{closed:%Y-%m}"
         if key in months:
             months[key].append(value)
-    return [{"month": key, "value": sum(values), "count": len(values)} for key, values in months.items()]
+    return [
+        {"month": key, "value": sum(values), "count": len(values)} for key, values in months.items()
+    ]
 
 
 def funnel(connection: Connection) -> list[dict]:
     """Return the value that reaches each stage, and its share of the stage before."""
     deals, changes = db.deals.c, db.stage_changes.c
-    left = select(changes.deal_id, changes.from_stage).where(changes.to_stage == "Lost").order_by(changes.id)
+    left = (
+        select(changes.deal_id, changes.from_stage)
+        .where(changes.to_stage == "Lost")
+        .order_by(changes.id)
+    )
     last_stage = {row.deal_id: row.from_stage for row in connection.execute(left)}
     values = dict.fromkeys(STEPS, 0)
     for number, stage, value in connection.execute(select(deals.id, deals.stage, deals.value)):
@@ -71,8 +86,14 @@ def funnel(connection: Connection) -> list[dict]:
 
 def follow_ups(connection: Connection, today: date) -> dict[str, list[dict]]:
     groups: dict[str, list[dict]] = {"overdue": [], "today": [], "upcoming": []}
-    still_open = activity_query().where(activities.c.follow_up_date.is_not(None), activities.c.done.is_(False))
-    for row in connection.execute(still_open.order_by(activities.c.follow_up_date, activities.c.id)).mappings():
+    still_open = activity_query().where(
+        activities.c.follow_up_date.is_not(None), activities.c.done.is_(False)
+    )
+    for row in connection.execute(
+        still_open.order_by(activities.c.follow_up_date, activities.c.id)
+    ).mappings():
         day = row["follow_up_date"]
-        groups["overdue" if day < today else "today" if day == today else "upcoming"].append(dict(row))
+        groups["overdue" if day < today else "today" if day == today else "upcoming"].append(
+            dict(row)
+        )
     return groups

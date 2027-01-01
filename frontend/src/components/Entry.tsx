@@ -17,7 +17,9 @@ export function EntryIcon({ entry }: { entry: Entry }) {
 }
 
 export const entryText = (entry: Entry) =>
-  entry.kind === "activity" ? entry.description : `Moved from ${entry.from_stage} to ${entry.to_stage}`;
+  entry.kind === "activity"
+    ? entry.description
+    : `Moved from ${entry.from_stage} to ${entry.to_stage}`;
 
 /** The box that marks a follow-up done, and undoes that mark. */
 export function DoneBox({ activity, onSaved }: { activity: Activity; onSaved?: () => void }) {

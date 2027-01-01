@@ -14,7 +14,17 @@ function Message({ first, children }: { first: string; children: ReactNode }) {
 }
 
 /** An empty screen says what to add first. */
-export function Empty({ first, then, button, onAdd }: { first: string; then: string; button: string; onAdd: () => void }) {
+export function Empty({
+  first,
+  then,
+  button,
+  onAdd,
+}: {
+  first: string;
+  then: string;
+  button: string;
+  onAdd: () => void;
+}) {
   return (
     <Message first={first}>
       <p className="text-quiet">{then}</p>
@@ -71,7 +81,8 @@ type Props<T> = { query: UseQueryResult<T>; list?: string; children: (data: T) =
 
 /** Show the data of a request, or say why there is none. `list` is the table of a record. */
 export function Loaded<T>({ query, list, children }: Props<T>) {
-  if (list && query.error instanceof ApiError && query.error.status === 404) return <NotFound list={list} />;
+  if (list && query.error instanceof ApiError && query.error.status === 404)
+    return <NotFound list={list} />;
   if (query.data !== undefined)
     return (
       <>
@@ -86,5 +97,7 @@ export function Loaded<T>({ query, list, children }: Props<T>) {
       </>
     );
   if (query.isPending || query.isFetching) return <Loading />;
-  return <NoAnswer message={query.error?.message ?? NO_ANSWER} retry={() => void query.refetch()} />;
+  return (
+    <NoAnswer message={query.error?.message ?? NO_ANSWER} retry={() => void query.refetch()} />
+  );
 }

@@ -10,13 +10,20 @@ const cards = (page: Page, stage: string) =>
 
 /** The figures in the heading of the page and of every column. */
 async function allFigures(page: Page) {
-  const columns = await Promise.all(STAGES.map((stage) => column(page, stage).locator("header").innerText()));
+  const columns = await Promise.all(
+    STAGES.map((stage) => column(page, stage).locator("header").innerText()),
+  );
   return [await page.locator("dl").innerText(), ...columns];
 }
 
-test("drag a card to another column, higher in its own column, and into an empty column", async ({ page, data, add }) => {
+test("drag a card to another column, higher in its own column, and into an empty column", async ({
+  page,
+  data,
+  add,
+}) => {
   data.empty();
-  for (const name of ["Third", "Second", "First"]) await add("deals", { name, stage: "New", value: 100 });
+  for (const name of ["Third", "Second", "First"])
+    await add("deals", { name, stage: "New", value: 100 });
   await add("deals", { name: "Other", stage: "Proposal", value: 50 });
   await page.goto("/pipeline");
   await expect.poll(() => cards(page, "New")).toEqual(["First", "Second", "Third"]);
@@ -42,7 +49,12 @@ test("drag a card to another column, higher in its own column, and into an empty
 
 test("move a card through all six stages with the keyboard", async ({ page, add, read }) => {
   const contact = await add("contacts", { name: "Zoe Hart" });
-  const { deal } = await add("deals", { name: "Kite tablets", stage: "New", value: 12_350, contact_id: contact.id });
+  const { deal } = await add("deals", {
+    name: "Kite tablets",
+    stage: "New",
+    value: 12_350,
+    contact_id: contact.id,
+  });
   await page.goto("/pipeline");
   const one = card(page, "Kite tablets");
   await expect(one).toBeVisible();
@@ -50,11 +62,14 @@ test("move a card through all six stages with the keyboard", async ({ page, add,
     await pickUp(page, one);
     await page.keyboard.press("ArrowRight");
     await expect(page.getByText(/You have moved the item/)).toBeAttached();
-    const saved = page.waitForResponse((answer) => answer.url().endsWith(`/api/deals/${deal.id}/move`));
+    const saved = page.waitForResponse((answer) =>
+      answer.url().endsWith(`/api/deals/${deal.id}/move`),
+    );
     await page.keyboard.press("Space");
     await expect(card(column(page, stage), "Kite tablets")).toBeVisible();
     await expect(one).toBeFocused();
-    if (stage === "Won") await expect(page.getByText("Deal won. Zoe Hart is now a customer.")).toBeVisible();
+    if (stage === "Won")
+      await expect(page.getByText("Deal won. Zoe Hart is now a customer.")).toBeVisible();
     await saved;
 
     // The board shows the result of its own rules first. After a refresh, it shows the saved records.
@@ -87,7 +102,11 @@ test("a save that fails puts the card and the figures back", async ({ page, allo
   allow(/Failed to load resource.*\/move/);
   await page.goto("/pipeline");
   await expect(card(page, "Clinic move")).toBeVisible();
-  const before = [await cards(page, "Proposal"), await cards(page, "Negotiation"), await allFigures(page)];
+  const before = [
+    await cards(page, "Proposal"),
+    await cards(page, "Negotiation"),
+    await allFigures(page),
+  ];
   let fail = () => {};
   const asked = new Promise<void>((done) => (fail = done));
   await page.route("**/api/deals/*/move", async (route) => {
@@ -99,14 +118,21 @@ test("a save that fails puts the card and the figures back", async ({ page, allo
   await expect(card(column(page, "Negotiation"), "Clinic move")).toBeVisible();
   expect(await allFigures(page)).not.toEqual(before[2]);
   fail();
-  await expect(page.getByText("Accountable does not answer. Check that it is running, then try again.")).toBeVisible();
+  await expect(
+    page.getByText("Accountable does not answer. Check that it is running, then try again."),
+  ).toBeVisible();
   await expect(card(column(page, "Proposal"), "Clinic move")).toBeVisible();
-  expect([await cards(page, "Proposal"), await cards(page, "Negotiation"), await allFigures(page)]).toEqual(before);
+  expect([
+    await cards(page, "Proposal"),
+    await cards(page, "Negotiation"),
+    await allFigures(page),
+  ]).toEqual(before);
 });
 
 test("quick moves are saved one after the other, in their order", async ({ page, data, add }) => {
   data.empty();
-  for (const name of ["Third", "Second", "First"]) await add("deals", { name, stage: "New", value: 100 });
+  for (const name of ["Third", "Second", "First"])
+    await add("deals", { name, stage: "New", value: 100 });
   await page.goto("/pipeline");
   await expect(card(page, "Third")).toBeVisible();
   const order: string[] = [];
@@ -148,15 +174,25 @@ test("six columns fit in a window of 1280 by 720", async ({ page }) => {
     expect(box.y + box.height).toBeLessThanOrEqual(720);
     await expect(column(page, stage).getByRole("group").first()).toBeVisible();
   }
-  expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([1280, 720]);
+  expect(
+    await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.scrollHeight,
+    ]),
+  ).toEqual([1280, 720]);
 });
 
-test("the cards stand close together, with the value and the date on one line", async ({ page }) => {
+test("the cards stand close together, with the value and the date on one line", async ({
+  page,
+}) => {
   await page.goto("/pipeline");
   await expect(card(page, "Clinic move")).toBeVisible();
   for (const stage of STAGES) {
-    const boxes = await column(page, stage).getByRole("group").evaluateAll((list) => list.map((one) => one.getBoundingClientRect().toJSON()));
-    for (const [index, box] of boxes.slice(1).entries()) expect(Math.abs(box.top - boxes[index].bottom), stage).toBeLessThan(1);
+    const boxes = await column(page, stage)
+      .getByRole("group")
+      .evaluateAll((list) => list.map((one) => one.getBoundingClientRect().toJSON()));
+    for (const [index, box] of boxes.slice(1).entries())
+      expect(Math.abs(box.top - boxes[index].bottom), stage).toBeLessThan(1);
   }
   const middle = async (text: string) => {
     const box = (await card(page, "Order system link").getByText(text).boundingBox())!;

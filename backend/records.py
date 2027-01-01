@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from fastapi import HTTPException, Path
-from sqlalchemy import Connection, Select, Table, func, select
+from sqlalchemy import Connection, Select, Table, func, insert, select
 
 from backend import db
 from backend.schemas import FieldError
@@ -20,6 +20,11 @@ def exists(connection: Connection, table: Table, number: int) -> bool:
 def require(connection: Connection, table: Table, number: int) -> None:
     if not exists(connection, table, number):
         raise HTTPException(404, GONE)
+
+
+def add_record(connection: Connection, table: Table, fields: dict) -> int:
+    """Add a row, and return its id. SQLAlchemy raises an error if the database returns no id."""
+    return connection.execute(insert(table).values(fields).returning(table.c.id)).scalar_one()
 
 
 def check_links(connection: Connection, sent: dict) -> None:

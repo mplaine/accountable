@@ -19,7 +19,16 @@ export function Dashboard() {
   return (
     <div className="pt-6.5">
       <Loaded query={query}>
-        {({ has_records, won_months, open_value, open_count, expected_revenue, funnel, follow_ups, recent }) => {
+        {({
+          has_records,
+          won_months,
+          open_value,
+          open_count,
+          expected_revenue,
+          funnel,
+          follow_ups,
+          recent,
+        }) => {
           if (!has_records)
             return (
               <div className="grid gap-4">
@@ -40,13 +49,35 @@ export function Dashboard() {
                   {sentence(follow_ups.overdue.length, follow_ups.today.length)}
                 </h1>
                 <dl className="flex gap-6 min-[1400px]:gap-9">
-                  <Figure label="Revenue won this month" note={<>Last month <span className="mono">{money(before.value)}</span></>}>
+                  <Figure
+                    label="Revenue won this month"
+                    note={
+                      <>
+                        Last month <span className="mono">{money(before.value)}</span>
+                      </>
+                    }
+                  >
                     {money(now.value)}
                   </Figure>
-                  <Figure label="Deals won this month" note={<>Last month <span className="mono">{before.count}</span></>}>
+                  <Figure
+                    label="Deals won this month"
+                    note={
+                      <>
+                        Last month <span className="mono">{before.count}</span>
+                      </>
+                    }
+                  >
                     {now.count}
                   </Figure>
-                  <Figure label="Open pipeline" note={<><span className="mono">{open_count}</span> open {open_count === 1 ? "deal" : "deals"}</>}>
+                  <Figure
+                    label="Open pipeline"
+                    note={
+                      <>
+                        <span className="mono">{open_count}</span> open{" "}
+                        {open_count === 1 ? "deal" : "deals"}
+                      </>
+                    }
+                  >
                     {money(open_value)}
                   </Figure>
                   <Figure label="Expected revenue" note="Value times probability">
@@ -56,7 +87,14 @@ export function Dashboard() {
               </div>
               <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-4">
                 <div className="col-span-2">
-                  <Panel title="Sales funnel" action={<p className="text-[13px] text-quiet">Value that reaches each stage, and its share of the stage before</p>}>
+                  <Panel
+                    title="Sales funnel"
+                    action={
+                      <p className="text-[13px] text-quiet">
+                        Value that reaches each stage, and its share of the stage before
+                      </p>
+                    }
+                  >
                     <Funnel steps={funnel} />
                   </Panel>
                 </div>

@@ -11,7 +11,11 @@ export function Funnel({ steps }: { steps: DashboardData["funnel"] }) {
     if (index === 0) return "All deals";
     return steps[index].share === null ? "" : `${steps[index].share}% of ${steps[index - 1].stage}`;
   };
-  const label = steps.map(({ stage, value }, index) => [`${stage} ${money(value)}`, share(index)].filter(Boolean).join(", ")).join("; ");
+  const label = steps
+    .map(({ stage, value }, index) =>
+      [`${stage} ${money(value)}`, share(index)].filter(Boolean).join(", "),
+    )
+    .join("; ");
 
   return (
     <div ref={ref} className="h-[197px]">
@@ -24,8 +28,22 @@ export function Funnel({ steps }: { steps: DashboardData["funnel"] }) {
             const text = money(value);
             return (
               <g key={stage}>
-                {path && <path d={path} fill={color} stroke={color} strokeWidth={2 * CORNER} strokeLinejoin="round" />}
-                <text x={nameX} y={middle + 5} textAnchor={inside ? "middle" : "start"} className="text-sm font-semibold" fill={inside ? ink : "currentColor"}>
+                {path && (
+                  <path
+                    d={path}
+                    fill={color}
+                    stroke={color}
+                    strokeWidth={2 * CORNER}
+                    strokeLinejoin="round"
+                  />
+                )}
+                <text
+                  x={nameX}
+                  y={middle + 5}
+                  textAnchor={inside ? "middle" : "start"}
+                  className="text-sm font-semibold"
+                  fill={inside ? ink : "currentColor"}
+                >
                   {stage}
                 </text>
                 <line
@@ -38,7 +56,13 @@ export function Funnel({ steps }: { steps: DashboardData["funnel"] }) {
                   strokeLinecap="round"
                   strokeDasharray="0 5"
                 />
-                <text x={width - 150} y={middle + 5} textAnchor="end" className="mono text-sm font-medium" fill="currentColor">
+                <text
+                  x={width - 150}
+                  y={middle + 5}
+                  textAnchor="end"
+                  className="mono text-sm font-medium"
+                  fill="currentColor"
+                >
                   {text}
                 </text>
                 <text x={width} y={middle + 5} textAnchor="end" className="fill-quiet text-[13px]">

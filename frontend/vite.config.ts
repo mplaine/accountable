@@ -20,9 +20,23 @@ export default defineConfig({
     cors: false,
     proxy: {
       // The host name stays as the browser sent it, because the backend checks it.
-      "/api": { target: process.env.ACCOUNTABLE_API ?? "http://127.0.0.1:8000", changeOrigin: false },
+      "/api": {
+        target: process.env.ACCOUNTABLE_API ?? "http://127.0.0.1:8000",
+        changeOrigin: false,
+      },
     },
   },
-  // A forgotten `test.only` fails the run, because it would hide the other tests.
-  test: { allowOnly: false },
+  test: {
+    // A forgotten `test.only` fails the run, because it would hide the other tests.
+    allowOnly: false,
+    environment: "jsdom",
+    setupFiles: "src/test/setup.ts",
+    coverage: {
+      // Count every source file, also one that no test opens.
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/test/**"],
+      reporter: "text",
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
+  },
 });

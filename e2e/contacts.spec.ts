@@ -15,7 +15,12 @@ test("add a lead, find it with the filter and the search, and open it", async ({
 
   const filter = page.getByRole("group", { name: "Status" });
   const all = await filter.getByRole("button").allInnerTexts();
-  expect(all.map((text) => text.replace(/\s*\d+$/, ""))).toEqual(["All", "Lead", "Qualified", "Customer"]);
+  expect(all.map((text) => text.replace(/\s*\d+$/, ""))).toEqual([
+    "All",
+    "Lead",
+    "Qualified",
+    "Customer",
+  ]);
   const counts = all.map((text) => Number(text.match(/\d+$/)![0]));
   expect(counts[0]).toBe(61);
   expect(counts[1] + counts[2] + counts[3]).toBe(61);
@@ -35,13 +40,17 @@ test("add a lead, find it with the filter and the search, and open it", async ({
   await expect(row(page, "Zoe Hart")).toContainText("Qualified");
 });
 
-test("the page of a contact shows the organization, the deals and the timeline", async ({ page }) => {
+test("the page of a contact shows the organization, the deals and the timeline", async ({
+  page,
+}) => {
   await page.goto("/contacts");
   await page.getByRole("searchbox").fill("priya");
   await page.getByRole("link", { name: "Priya Shah" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Priya Shah" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Marlow & Finch Law" }).first()).toBeVisible();
-  await expect(page.getByRole("region", { name: "Deals" }).getByRole("link", { name: "Document system" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Deals" }).getByRole("link", { name: "Document system" }),
+  ).toBeVisible();
   const timeline = page.getByRole("region", { name: "Timeline" });
   await expect(timeline.getByText("Moved from Negotiation to Won")).toBeVisible();
   await timeline.getByRole("link", { name: "Document system" }).first().click();

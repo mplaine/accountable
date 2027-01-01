@@ -42,7 +42,10 @@ test("add, find, sort, change and delete an organization", async ({ page, add })
   await page.getByRole("link", { name: "Zephyr Kite Works" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Zephyr Kite Works" })).toBeVisible();
   await expect(page.getByText("Opens in May")).toBeVisible();
-  await expect(page.getByRole("link", { name: "zephyr.example.com" })).toHaveAttribute("href", "https://zephyr.example.com");
+  await expect(page.getByRole("link", { name: "zephyr.example.com" })).toHaveAttribute(
+    "href",
+    "https://zephyr.example.com",
+  );
 
   const id = Number(page.url().split("/").pop());
   const contact = await add("contacts", { name: "Zoe Hart", organization_id: id });
@@ -67,10 +70,16 @@ test("add, find, sort, change and delete an organization", async ({ page, add })
 test("the page of an organization links to its contacts and deals", async ({ page }) => {
   await page.goto("/organizations");
   await page.getByRole("link", { name: "Fenwick Textiles" }).click();
-  await page.getByRole("region", { name: "Deals" }).getByRole("link", { name: "Order system link" }).click();
+  await page
+    .getByRole("region", { name: "Deals" })
+    .getByRole("link", { name: "Order system link" })
+    .click();
   await expect(page.getByRole("heading", { level: 1, name: "Order system link" })).toBeVisible();
   await page.goBack();
-  await page.getByRole("region", { name: "Contacts" }).getByRole("link", { name: "Desmond Clarke" }).click();
+  await page
+    .getByRole("region", { name: "Contacts" })
+    .getByRole("link", { name: "Desmond Clarke" })
+    .click();
   await expect(page.getByRole("heading", { level: 1, name: "Desmond Clarke" })).toBeVisible();
 });
 
@@ -80,9 +89,13 @@ test("a wrong value has a message beside its field, and nothing is saved", async
   const form = page.getByRole("dialog");
   await form.getByLabel("Website").fill("no address");
   await form.getByRole("button", { name: "Save" }).click();
-  await expect(form.getByLabel("Name")).toHaveAccessibleDescription("Enter a name with at most 200 characters.");
+  await expect(form.getByLabel("Name")).toHaveAccessibleDescription(
+    "Enter a name with at most 200 characters.",
+  );
   await expect(form.getByLabel("Name")).toBeFocused();
-  await expect(form.getByLabel("Website")).toHaveAccessibleDescription("Enter a web address such as example.com, with at most 200 characters.");
+  await expect(form.getByLabel("Website")).toHaveAccessibleDescription(
+    "Enter a web address such as example.com, with at most 200 characters.",
+  );
   await expect(form.getByLabel("Website")).toHaveValue("no address");
   await form.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByText("25 organizations")).toBeVisible();
@@ -95,7 +108,9 @@ test("a website can start with capital letters", async ({ page }) => {
   await form.getByLabel("Name").fill("Zephyr Kites");
   await form.getByLabel("Website").fill("HTTPS://zephyr.example.com");
   await form.getByRole("button", { name: "Save" }).click();
-  await expect(row(page, "Zephyr Kites").getByRole("link", { name: "zephyr.example.com" })).toHaveAttribute("href", "https://zephyr.example.com");
+  await expect(
+    row(page, "Zephyr Kites").getByRole("link", { name: "zephyr.example.com" }),
+  ).toHaveAttribute("href", "https://zephyr.example.com");
 });
 
 test("a failed save keeps the text of the form", async ({ page, allow }) => {
@@ -104,7 +119,11 @@ test("a failed save keeps the text of the form", async ({ page, allow }) => {
   await page.getByRole("button", { name: "Add organization" }).click();
   const form = page.getByRole("dialog");
   await form.getByLabel("Name").fill("Zephyr Kites");
-  await page.route("**/api/organizations", (route) => route.fulfill({ status: 500, body: "The backend is away." }), { times: 1 });
+  await page.route(
+    "**/api/organizations",
+    (route) => route.fulfill({ status: 500, body: "The backend is away." }),
+    { times: 1 },
+  );
   await form.getByRole("button", { name: "Save" }).click();
   await expect(form.getByRole("alert")).toContainText("Check that it is running, then try again.");
   await expect(form.getByLabel("Name")).toHaveValue("Zephyr Kites");
@@ -113,16 +132,24 @@ test("a failed save keeps the text of the form", async ({ page, allow }) => {
   await expect(page.getByText("26 organizations")).toBeVisible();
 });
 
-test("a save of a deleted record keeps the text of the form, and says what to do next", async ({ page, allow, request }) => {
+test("a save of a deleted record keeps the text of the form, and says what to do next", async ({
+  page,
+  allow,
+  request,
+}) => {
   allow(/404/);
   await page.goto("/organizations");
   await page.getByRole("button", { name: "Edit Amber Valley Farm" }).click();
   const form = page.getByRole("dialog");
   await form.getByLabel("Name").fill("Zephyr Kites");
   const all = await (await request.get("/api/organizations")).json();
-  await request.delete(`/api/organizations/${all.find((one: { name: string }) => one.name === "Amber Valley Farm").id}`);
+  await request.delete(
+    `/api/organizations/${all.find((one: { name: string }) => one.name === "Amber Valley Farm").id}`,
+  );
   await form.getByRole("button", { name: "Save" }).click();
-  await expect(form.getByRole("alert")).toHaveText("This record no longer exists. Refresh the page to see the current records.");
+  await expect(form.getByRole("alert")).toHaveText(
+    "This record no longer exists. Refresh the page to see the current records.",
+  );
   await expect(form.getByLabel("Name")).toHaveValue("Zephyr Kites");
   await page.reload();
   await expect(page.getByText("24 organizations")).toBeVisible();
@@ -159,9 +186,15 @@ test("the address of a deleted record says so", async ({ page, allow, request })
   await expect(page).toHaveURL("/organizations");
 });
 
-test("a record of each kind can be deleted from its own page, and the page does not read it again", async ({ page, read }) => {
+test("a record of each kind can be deleted from its own page, and the page does not read it again", async ({
+  page,
+  read,
+}) => {
   const sent: string[] = [];
-  page.on("request", (request) => void sent.push(`${request.method()} ${new URL(request.url()).pathname}`));
+  page.on(
+    "request",
+    (request) => void sent.push(`${request.method()} ${new URL(request.url()).pathname}`),
+  );
   for (const [kind, name] of [
     ["organizations", "Bluebird Travel"],
     ["contacts", "Priya Shah"],
@@ -170,7 +203,10 @@ test("a record of each kind can be deleted from its own page, and the page does 
     const { id } = (await read(`/${kind}`)).find((one: { name: string }) => one.name === name);
     await page.goto(`/${kind}/${id}`);
     await page.getByRole("button", { name: "Delete", exact: true }).click();
-    await page.getByRole("alertdialog", { name: `Delete ${name}?` }).getByRole("button", { name: "Delete" }).click();
+    await page
+      .getByRole("alertdialog", { name: `Delete ${name}?` })
+      .getByRole("button", { name: "Delete" })
+      .click();
     await expect(page).toHaveURL(`/${kind}`);
     await expect(page.getByRole("searchbox")).toBeVisible();
     await expect(row(page, name)).toBeHidden();
@@ -188,14 +224,19 @@ test("a screen with no answer can try again", async ({ page, allow }) => {
   await expect(page.getByText("25 organizations")).toBeVisible();
 });
 
-test("a screen that cannot read its records again says so, and keeps them", async ({ page, allow }) => {
+test("a screen that cannot read its records again says so, and keeps them", async ({
+  page,
+  allow,
+}) => {
   await page.goto("/organizations");
   await expect(page.getByText("25 organizations")).toBeVisible();
   await page.getByRole("link", { name: "Contacts" }).click();
   allow(/Failed to load resource.*\/api\/organizations/);
   await page.route("**/api/organizations", (route) => route.abort());
   await page.getByRole("link", { name: "Organizations" }).click();
-  await expect(page.getByRole("alert")).toContainText("Accountable does not answer. Check that it is running, then try again.");
+  await expect(page.getByRole("alert")).toContainText(
+    "Accountable does not answer. Check that it is running, then try again.",
+  );
   await expect(page.getByText("25 organizations")).toBeVisible();
   await page.unroute("**/api/organizations");
   await page.getByRole("button", { name: "Try again" }).click();

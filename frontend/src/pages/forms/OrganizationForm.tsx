@@ -14,20 +14,33 @@ export function OrganizationForm({ record, onClose }: Props) {
   });
   const text = (name: keyof typeof values) => ({
     value: values[name],
-    onChange: (event: { target: { value: string } }) => setValues({ ...values, [name]: event.target.value }),
+    onChange: (event: { target: { value: string } }) =>
+      setValues({ ...values, [name]: event.target.value }),
   });
 
   return (
     <FormDialog
       title={record ? "Edit organization" : "Add organization"}
-      onSave={() => (record ? api.change("organizations", record.id, values) : api.add("organizations", values))}
+      onSave={() =>
+        record ? api.change("organizations", record.id, values) : api.add("organizations", values)
+      }
       onClose={onClose}
     >
       <Field name="name" label="Name" problem="Enter a name with at most 200 characters.">
         {(control) => <Input {...control} {...text("name")} required />}
       </Field>
-      <Field name="website" label="Website" problem="Enter a web address such as example.com, with at most 200 characters.">
-        {(control) => <Input {...control} {...text("website")} pattern="\s*((?i:https?):\/\/)?[^\s@\/?#:.]+(\.[^\s@\/?#:.]+)+([:\/?#]\S*)?\s*" />}
+      <Field
+        name="website"
+        label="Website"
+        problem="Enter a web address such as example.com, with at most 200 characters."
+      >
+        {(control) => (
+          <Input
+            {...control}
+            {...text("website")}
+            pattern="\s*((?i:https?):\/\/)?[^\s@\/?#:.]+(\.[^\s@\/?#:.]+)+([:\/?#]\S*)?\s*"
+          />
+        )}
       </Field>
       <Field name="industry" label="Industry" problem="Use at most 200 characters.">
         {(control) => <Input {...control} {...text("industry")} />}

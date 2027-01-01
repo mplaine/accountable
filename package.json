@@ -10,16 +10,31 @@
   ],
   "scripts": {
     "dev": "concurrently --kill-others --names backend,frontend \"uv run uvicorn backend.app:app --host 127.0.0.1 --port 8000\" \"npm run dev --workspace frontend\"",
-    "test": "npm run typecheck && npm run test:unit --workspace frontend && uv run pytest && playwright test --config e2e",
-    "typecheck": "npm run typecheck --workspace frontend && tsc --project e2e",
+    "check": "npm run check:quick && npm run test:e2e",
+    "check:quick": "concurrently --group \"npm:format:check\" \"npm:lint\" \"npm:typecheck\" \"npm:secrets\" \"npm:test:unit\"",
+    "format": "prettier --write eslint.config.js package.json frontend e2e && uv run ruff format backend e2e",
+    "format:check": "prettier --check eslint.config.js package.json frontend e2e && uv run ruff format --check backend e2e",
+    "lint": "eslint --max-warnings 0 frontend && uv run ruff check backend e2e",
+    "typecheck": "npm run typecheck --workspace frontend && tsc --project e2e && uv run ty check backend e2e",
+    "secrets": "gitleaks git --redact --no-banner && gitleaks dir --redact --no-banner --config .gitleaks-files.toml",
+    "test": "npm run typecheck && npm run test:unit && npm run test:e2e",
+    "test:unit": "npm run test:unit --workspace frontend && uv run pytest --cov",
+    "test:e2e": "playwright test --config e2e",
     "seed": "uv run python -m backend.commands seed",
     "empty": "uv run python -m backend.commands empty"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "concurrently": "^10.1.0",
-    "typescript": "^7.1.2"
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.79.0"
   }
 }

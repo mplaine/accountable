@@ -3,7 +3,8 @@ import type { ActivityType } from "@/api";
 /** The question, and what happens to the linked records. */
 export type DeleteMessage = { title: string; detail: string };
 
-const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count} ${count === 1 ? one : many}`;
 
 const stay = (whose: string, counts: [number, string][], lost: string) => {
   const parts = counts.filter(([count]) => count > 0);
@@ -17,15 +18,30 @@ type Activities = { activity_count: number; open_follow_up_count: number };
 const activities = ({ activity_count, open_follow_up_count }: Activities) => {
   const all = plural(activity_count, "activity", "activities");
   if (open_follow_up_count === 0) return all;
-  return activity_count === 1 ? `${all}, with an open follow-up` : `${all}, ${open_follow_up_count} of them with an open follow-up`;
+  return activity_count === 1
+    ? `${all}, with an open follow-up`
+    : `${all}, ${open_follow_up_count} of them with an open follow-up`;
 };
 
-export const deleteOrganization = (record: { name: string; contact_count: number; deal_count: number }): DeleteMessage => ({
+export const deleteOrganization = (record: {
+  name: string;
+  contact_count: number;
+  deal_count: number;
+}): DeleteMessage => ({
   title: `Delete ${record.name}?`,
-  detail: stay("Its", [[record.contact_count, "contact"], [record.deal_count, "deal"]], "organization"),
+  detail: stay(
+    "Its",
+    [
+      [record.contact_count, "contact"],
+      [record.deal_count, "deal"],
+    ],
+    "organization",
+  ),
 });
 
-export const deleteContact = (record: { name: string; deal_count: number } & Activities): DeleteMessage => ({
+export const deleteContact = (
+  record: { name: string; deal_count: number } & Activities,
+): DeleteMessage => ({
   title: `Delete ${record.name}?`,
   detail: [
     record.activity_count > 0 && `This also deletes ${activities(record)}.`,
@@ -36,11 +52,20 @@ export const deleteContact = (record: { name: string; deal_count: number } & Act
 });
 
 export function deleteDeal(record: { name: string } & Activities): DeleteMessage {
-  const before = record.activity_count > 0 ? `${activities(record)}${record.open_follow_up_count > 0 ? "," : ""} and ` : "";
-  return { title: `Delete ${record.name}?`, detail: `This also deletes ${before}its stage history.` };
+  const before =
+    record.activity_count > 0
+      ? `${activities(record)}${record.open_follow_up_count > 0 ? "," : ""} and `
+      : "";
+  return {
+    title: `Delete ${record.name}?`,
+    detail: `This also deletes ${before}its stage history.`,
+  };
 }
 
-export const deleteActivity = (type: ActivityType): DeleteMessage => ({ title: `Delete this ${type.toLowerCase()}?`, detail: "" });
+export const deleteActivity = (type: ActivityType): DeleteMessage => ({
+  title: `Delete this ${type.toLowerCase()}?`,
+  detail: "",
+});
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 const inWords = (count: number) => WORDS[count] ?? String(count);

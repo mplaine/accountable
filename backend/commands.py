@@ -17,12 +17,16 @@ def main(arguments: list[str]) -> None:
     with db.transaction() as connection:
         kinds = (db.organizations, db.contacts, db.deals, db.activities)
         if db.has_tables(connection):
-            counts = [connection.scalar(select(func.count()).select_from(table)) or 0 for table in kinds]
+            counts = [
+                connection.scalar(select(func.count()).select_from(table)) or 0 for table in kinds
+            ]
         else:
             counts = [0, 0, 0, 0]
     organizations, contacts, deals, activities = counts
     print(PURPOSE[command])
-    print(f"It deletes {sum(counts)} records: {organizations} organizations, {contacts} contacts, {deals} deals and {activities} activities.")
+    print(
+        f"It deletes {sum(counts)} records: {organizations} organizations, {contacts} contacts, {deals} deals and {activities} activities."
+    )
     print("Accountable keeps no copy of them.")
     try:
         answer = input("Type yes to continue: ")

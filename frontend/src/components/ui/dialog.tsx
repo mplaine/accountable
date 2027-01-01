@@ -7,13 +7,20 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogClose = DialogPrimitive.Close;
 
 /** A click outside the dialog does not close it, so the salesperson keeps the text that they typed. */
-export function DialogContent({ className, children, ...props }: ComponentProps<typeof DialogPrimitive.Content>) {
+export function DialogContent({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Content>) {
   const opener = useRef(document.activeElement);
 
   /** Return the focus to the control that opened the dialog, or to the screen if that control is gone. */
   function returnFocus(event: Event) {
     event.preventDefault();
-    const control = opener.current?.isConnected && opener.current !== document.body ? opener.current : document.querySelector("main");
+    const control =
+      opener.current?.isConnected && opener.current !== document.body
+        ? opener.current
+        : document.querySelector("main");
     (control as HTMLElement | null)?.focus();
   }
 
@@ -40,11 +47,24 @@ export function DialogContent({ className, children, ...props }: ComponentProps<
 }
 
 export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title className={cn("pr-8 text-lg leading-snug font-semibold wrap-anywhere", className)} {...props} />;
+  return (
+    <DialogPrimitive.Title
+      className={cn("pr-8 text-lg leading-snug font-semibold wrap-anywhere", className)}
+      {...props}
+    />
+  );
 }
 
-export function DialogDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description className={cn("mt-2 wrap-anywhere text-quiet", className)} {...props} />;
+export function DialogDescription({
+  className,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Description>) {
+  return (
+    <DialogPrimitive.Description
+      className={cn("mt-2 wrap-anywhere text-quiet", className)}
+      {...props}
+    />
+  );
 }
 
 export function DialogFooter({ className, ...props }: ComponentProps<"div">) {

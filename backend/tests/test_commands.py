@@ -9,7 +9,10 @@ from backend import commands, db
 
 def count():
     with db.transaction() as connection:
-        return {table.name: connection.scalar(select(func.count()).select_from(table)) for table in db.metadata.sorted_tables}
+        return {
+            table.name: connection.scalar(select(func.count()).select_from(table))
+            for table in db.metadata.sorted_tables
+        }
 
 
 def run(monkeypatch, command, answer):
@@ -68,7 +71,9 @@ def test_no_before_the_first_start_still_gives_the_sample_later(monkeypatch):
 
 
 @pytest.mark.parametrize(("command", "organizations"), [("seed", 25), ("empty", 0)])
-def test_a_command_works_while_another_program_has_the_database_open(monkeypatch, new_file, command, organizations):
+def test_a_command_works_while_another_program_has_the_database_open(
+    monkeypatch, new_file, command, organizations
+):
     db.prepare()
     other = sqlite3.connect(new_file, autocommit=False)
     other.execute("select * from deals").fetchall()

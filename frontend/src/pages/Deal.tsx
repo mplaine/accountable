@@ -49,15 +49,36 @@ export function Deal({ id }: { id: number }) {
               <Panel title="Details">
                 <Details
                   items={[
-                    ["Value", <span className="mono text-2xl font-medium">{money(deal.value)}</span>],
+                    [
+                      "Value",
+                      <span className="mono text-2xl font-medium">{money(deal.value)}</span>,
+                    ],
                     ["Probability of close", <span className="mono">{deal.probability}%</span>],
-                    ["Expected revenue", <span className="mono">{money(figures([deal]).expected)}</span>],
+                    [
+                      "Expected revenue",
+                      <span className="mono">{money(figures([deal]).expected)}</span>,
+                    ],
                     [
                       isClosed(deal.stage) ? "Closed" : "Expected close",
-                      date && <span className={late ? "mono font-semibold text-raspberry" : "mono"}>{day(date)}</span>,
+                      date && (
+                        <span className={late ? "mono font-semibold text-raspberry" : "mono"}>
+                          {day(date)}
+                        </span>
+                      ),
                     ],
-                    ["Organization", link("organizations", deal.organization_id, deal.organization_name, "No organization")],
-                    ["Main contact", link("contacts", deal.contact_id, deal.contact_name, "No main contact")],
+                    [
+                      "Organization",
+                      link(
+                        "organizations",
+                        deal.organization_id,
+                        deal.organization_name,
+                        "No organization",
+                      ),
+                    ],
+                    [
+                      "Main contact",
+                      link("contacts", deal.contact_id, deal.contact_name, "No main contact"),
+                    ],
                   ]}
                 />
               </Panel>
@@ -65,7 +86,13 @@ export function Deal({ id }: { id: number }) {
             </div>
             {dialog === "edit" && <DealForm record={deal} onClose={close} />}
             {dialog === "delete" && (
-              <DeleteDialog kind="deals" id={id} ask={async () => deleteDeal(await api.deal(id))} onClose={close} onDeleted={() => navigate("/deals")} />
+              <DeleteDialog
+                kind="deals"
+                id={id}
+                ask={async () => deleteDeal(await api.deal(id))}
+                onClose={close}
+                onDeleted={() => navigate("/deals")}
+              />
             )}
           </>
         );

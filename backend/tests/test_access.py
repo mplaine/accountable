@@ -35,7 +35,14 @@ def test_a_change_that_is_not_json_is_refused(client):
 
 def test_no_answer_gives_another_website_permission(client):
     origin = {"Origin": "https://crm.example.com"}
-    asked = client.options("/api/contacts", headers=origin | {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"})
+    asked = client.options(
+        "/api/contacts",
+        headers=origin
+        | {
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
     assert asked.status_code == 405
     for answer in (asked, client.get("/api/contacts", headers=origin)):
         assert not [name for name in answer.headers if name.startswith("access-control")]

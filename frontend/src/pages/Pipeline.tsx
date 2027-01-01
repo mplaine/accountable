@@ -22,7 +22,8 @@ export function Pipeline() {
   const last = useRef(Promise.resolve());
   const [adding, setAdding] = useState<Stage | null>(null);
   const now = today();
-  const after = (deals: Deal[], move: Move) => moveCard(deals, move.id, move.stage, move.above, now);
+  const after = (deals: Deal[], move: Move) =>
+    moveCard(deals, move.id, move.stage, move.above, now);
 
   async function save(move: Move) {
     try {

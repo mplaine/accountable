@@ -15,7 +15,11 @@ import { Pipeline } from "@/pages/Pipeline";
 /** Read the number in the address. Each record gets a page of its own, so no text moves from one to the next. */
 function Record({ list, Page }: { list: string; Page: ComponentType<{ id: number }> }) {
   const { id = "" } = useParams();
-  return <div className="pt-4">{/^[1-9]\d{0,14}$/.test(id) ? <Page key={id} id={Number(id)} /> : <NotFound list={list} />}</div>;
+  return (
+    <div className="pt-4">
+      {/^[1-9]\d{0,14}$/.test(id) ? <Page key={id} id={Number(id)} /> : <NotFound list={list} />}
+    </div>
+  );
 }
 
 export function App() {
@@ -25,7 +29,8 @@ export function App() {
 
   // A link in the old screen takes the focus away with it, so the focus goes to the new screen.
   useEffect(() => {
-    if (shown.current !== pathname && document.activeElement === document.body) main.current?.focus();
+    if (shown.current !== pathname && document.activeElement === document.body)
+      main.current?.focus();
     shown.current = pathname;
   }, [pathname]);
 
@@ -36,7 +41,10 @@ export function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/organizations" element={<Organizations />} />
-          <Route path="/organizations/:id" element={<Record list="organizations" Page={Organization} />} />
+          <Route
+            path="/organizations/:id"
+            element={<Record list="organizations" Page={Organization} />}
+          />
           <Route path="/contacts" element={<Contacts />} />
           <Route path="/contacts/:id" element={<Record list="contacts" Page={Contact} />} />
           <Route path="/deals" element={<Deals />} />

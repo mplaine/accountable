@@ -17,17 +17,25 @@ def change_stage(connection: Connection, deal_id: int, stage: str, new: bool = F
     Return the name of the main contact if the deal has just made them a customer.
     """
     deals, contacts = db.deals, db.contacts
-    deal = connection.execute(select(deals.c.stage, deals.c.contact_id).where(deals.c.id == deal_id)).one()
+    deal = connection.execute(
+        select(deals.c.stage, deals.c.contact_id).where(deals.c.id == deal_id)
+    ).one()
     if deal.stage == stage and not new:
         return None
     connection.execute(
         update(deals)
         .where(deals.c.id == deal_id)
-        .values(stage=stage, probability=STAGES[stage], closed_date=db.today() if stage in CLOSED else None)
+        .values(
+            stage=stage,
+            probability=STAGES[stage],
+            closed_date=db.today() if stage in CLOSED else None,
+        )
     )
     if not new:
         connection.execute(
-            insert(db.stage_changes).values(deal_id=deal_id, from_stage=deal.stage, to_stage=stage, changed_at=db.now())
+            insert(db.stage_changes).values(
+                deal_id=deal_id, from_stage=deal.stage, to_stage=stage, changed_at=db.now()
+            )
         )
     if stage != "Won":
         return None

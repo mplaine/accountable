@@ -1,8 +1,8 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, Select, delete, func, insert, select, update
+from sqlalchemy import Connection, Select, delete, func, select, update
 
 from backend import activities, db
-from backend.records import Id, activity_counts, check_links, one_or_404, require
+from backend.records import Id, activity_counts, add_record, check_links, one_or_404, require
 from backend.schemas import ContactChange, NewContact
 
 router = APIRouter(prefix="/contacts")
@@ -19,7 +19,11 @@ def query() -> Select:
 def read(connection: Connection, number: int) -> dict:
     contact = one_or_404(connection, query().where(db.contacts.c.id == number))
     deals = select(func.count().label("deal_count")).where(db.deals.c.contact_id == number)
-    return contact | one_or_404(connection, deals) | one_or_404(connection, activity_counts("contact_id", number))
+    return (
+        contact
+        | one_or_404(connection, deals)
+        | one_or_404(connection, activity_counts("contact_id", number))
+    )
 
 
 @router.get("")
@@ -33,8 +37,7 @@ def add(fields: NewContact) -> dict:
     with db.transaction() as connection:
         sent = {"status": "Lead"} | fields.sent()
         check_links(connection, sent)
-        number = connection.execute(insert(db.contacts).values(sent)).inserted_primary_key.id
-        return read(connection, number)
+        return read(connection, add_record(connection, db.contacts, sent))
 
 
 @router.get("/{number}")

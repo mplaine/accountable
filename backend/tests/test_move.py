@@ -1,12 +1,14 @@
 import pytest
 
-from backend import deals, db
+from backend import db, deals
 
 
 @pytest.fixture
 def add(client):
     def add(name, stage="New", **fields):
-        return client.post("/api/deals", json={"name": name, "stage": stage, "value": 1000, **fields}).json()["deal"]["id"]
+        return client.post(
+            "/api/deals", json={"name": name, "stage": stage, "value": 1000, **fields}
+        ).json()["deal"]["id"]
 
     return add
 
@@ -31,7 +33,10 @@ def move(client):
 @pytest.fixture
 def board(add):
     """A new deal goes to the top, so the columns read ABC and XY."""
-    return {name: add(name, stage) for name, stage in (("C", "New"), ("B", "New"), ("A", "New"), ("Y", "Won"), ("X", "Won"))}
+    return {
+        name: add(name, stage)
+        for name, stage in (("C", "New"), ("B", "New"), ("A", "New"), ("Y", "Won"), ("X", "Won"))
+    }
 
 
 def test_a_new_deal_goes_to_the_top(board, order):
@@ -40,7 +45,10 @@ def test_a_new_deal_goes_to_the_top(board, order):
 
 def test_a_card_lands_above_another_card(board, order, move):
     answer = move(board["B"], "Won", above=board["Y"]).json()
-    assert answer["deal"].items() >= {"stage": "Won", "probability": 100, "closed_date": "2027-01-14"}.items()
+    assert (
+        answer["deal"].items()
+        >= {"stage": "Won", "probability": 100, "closed_date": "2027-01-14"}.items()
+    )
     assert (order("New"), order("Won")) == ("AC", "XBY")
 
 

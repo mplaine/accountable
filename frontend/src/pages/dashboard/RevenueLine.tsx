@@ -17,13 +17,21 @@ export function RevenueLine({ months }: { months: DashboardData["won_months"] })
   }));
   const step = width / months.length;
   // One letter of a value is 6.72 px wide. If the values are too wide for one row, every second value stands one row lower.
-  const drop = Math.max(...months.map((one) => shortMoney(one.value).length)) * 6.72 > step - 4 ? 15 : 0;
+  const drop =
+    Math.max(...months.map((one) => shortMoney(one.value).length)) * 6.72 > step - 4 ? 15 : 0;
   const label = `Revenue won: ${months.map((one) => `${month(one.month)} ${shortMoney(one.value)}`).join(", ")}`;
 
   return (
     <div ref={ref} className="h-55" role="img" aria-label={label}>
       {width > 0 && (
-        <ComposedChart width={width} height={220} data={data} margin={{ top: 12, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false} role="presentation">
+        <ComposedChart
+          width={width}
+          height={220}
+          data={data}
+          margin={{ top: 12, right: 0, bottom: 0, left: 0 }}
+          accessibilityLayer={false}
+          role="presentation"
+        >
           <YAxis hide domain={[0, Math.max(1, ...months.map((one) => one.value))]} />
           <XAxis
             dataKey="month"
@@ -37,14 +45,33 @@ export function RevenueLine({ months }: { months: DashboardData["won_months"] })
                 <text x={x} y={Number(y) + 14} className="fill-quiet text-[12px]">
                   {month(months[index].month)}
                 </text>
-                <text x={x} y={Number(y) + 33 + (index % 2) * drop} className="mono text-[12px] tracking-[-0.04em]" fill={INK}>
+                <text
+                  x={x}
+                  y={Number(y) + 33 + (index % 2) * drop}
+                  className="mono text-[12px] tracking-[-0.04em]"
+                  fill={INK}
+                >
                   {shortMoney(months[index].value)}
                 </text>
               </g>
             )}
           />
-          <Area {...still} dataKey="value" stroke="none" fill={INK} fillOpacity={0.07} activeDot={false} />
-          <Line {...still} dataKey="past" stroke={INK} strokeWidth={2.5} dot={{ r: 5, fill: INK, stroke: "#fff", strokeWidth: 2 }} activeDot={false} />
+          <Area
+            {...still}
+            dataKey="value"
+            stroke="none"
+            fill={INK}
+            fillOpacity={0.07}
+            activeDot={false}
+          />
+          <Line
+            {...still}
+            dataKey="past"
+            stroke={INK}
+            strokeWidth={2.5}
+            dot={{ r: 5, fill: INK, stroke: "#fff", strokeWidth: 2 }}
+            activeDot={false}
+          />
           <Line
             {...still}
             dataKey="now"
@@ -54,7 +81,19 @@ export function RevenueLine({ months }: { months: DashboardData["won_months"] })
             strokeLinecap="round"
             activeDot={false}
             dot={({ cx, cy, index }) =>
-              index === last ? <circle key={index} cx={cx} cy={cy} r={5} fill="#fff" stroke={INK} strokeWidth={2} /> : <g key={index} />
+              index === last ? (
+                <circle
+                  key={index}
+                  cx={cx}
+                  cy={cy}
+                  r={5}
+                  fill="#fff"
+                  stroke={INK}
+                  strokeWidth={2}
+                />
+              ) : (
+                <g key={index} />
+              )
             }
           />
         </ComposedChart>

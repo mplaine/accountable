@@ -5,12 +5,13 @@ The MVP works, and it covers all ten phases of `docs/changes/mvp/plan.md`. The p
 - `docs/spec.md` describes the whole product as it is today.
 - `docs/changes/` has a folder for each change, with its intent and its plan. `docs/changes/mvp/` holds those of the MVP.
 - `docs/STANDARDS.md` holds the coding guidelines. Each review checks the change against them.
+- `npm run check` passes. It checks the code and runs every test, and no rule is switched off. ESLint leaves out `e2e/`, because Playwright needs a pattern that one of its rules refuses.
 - `docs/mockups/` holds four mockups. The app follows `d-combined.html`.
 - The dashboard and the pipeline match that mockup, except in two places where `docs/spec.md` decides. Links in the dashboard lists are blue with an underline, and the revenue chart shows `$14.2K` and not `$14K`.
 
 ## Set up Accountable
 
-You need Node.js 24 or later, [uv](https://docs.astral.sh/uv/) and Google Chrome. Only this step needs the internet.
+You need Node.js 24 or later, [uv](https://docs.astral.sh/uv/) and Google Chrome. To run the checks, you also need [gitleaks](https://github.com/gitleaks/gitleaks). Only this step needs the internet.
 
 1. Run `npm install`.
 2. Run `uv sync`.
@@ -30,13 +31,16 @@ If port 5173 or port 8000 is in use, the command stops and names the port.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the backend and the frontend together |
-| `npm test` | Runs the type check and the three test suites, and stops at the first failure |
+| `npm run check` | Runs every check and every test |
+| `npm run check:quick` | Runs the same checks without the end-to-end tests |
+| `npm run format` | Fixes the formatting |
+| `npm test` | Runs the type checks and the three test suites, and stops at the first failure |
 | `npm run seed` | Replaces all data with the sample data |
 | `npm run empty` | Removes every record |
 
 `seed` and `empty` count the records first, and they continue only if you type `yes`. They keep no copy of the records. Both commands work while Accountable runs. Refresh the page to see the result.
 
-`npm test` takes about one minute. It also fails if someone leaves a `test.only` in a test file, because that would hide the other tests. It uses its own databases in the temporary folder of the computer, so it never changes your data. It also works while Accountable runs, because it uses ports 5183 to 5185 and 8010 to 8012.
+`npm run check` and `npm test` each take about one minute. They also fail if someone leaves a `test.only` in a test file, because that would hide the other tests. The tests use their own databases in the temporary folder of the computer, so they never change your data. They also work while Accountable runs, because they use ports 5183 to 5185 and 8010 to 8012.
 
 Set `ACCOUNTABLE_DB` to the path of a file if you want another database.
 

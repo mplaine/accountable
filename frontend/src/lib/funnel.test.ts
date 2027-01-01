@@ -2,7 +2,10 @@ import { expect, test } from "vitest";
 import { funnelSteps } from "./funnel";
 
 const steps = (...values: number[]) =>
-  ["New", "Qualified", "Proposal", "Negotiation", "Won"].map((stage, index) => ({ stage, value: values[index] }));
+  ["New", "Qualified", "Proposal", "Negotiation", "Won"].map((stage, index) => ({
+    stage,
+    value: values[index],
+  }));
 
 test("the width of each step is in proportion to its value", () => {
   const drawn = funnelSteps(steps(1000, 800, 500, 400, 250), 1000);
@@ -33,5 +36,6 @@ test("a step with no value has no shape, and a small one still shows", () => {
 test("a funnel with no value draws nothing wrong", () => {
   const drawn = funnelSteps(steps(0, 0, 0, 0, 0), 1000);
   expect(drawn.map((step) => step.path)).toEqual([null, null, null, null, null]);
-  for (const { top, low, nameX, lineX } of drawn) expect([top, low, nameX, lineX].every(Number.isFinite)).toBe(true);
+  for (const { top, low, nameX, lineX } of drawn)
+    expect([top, low, nameX, lineX].every(Number.isFinite)).toBe(true);
 });

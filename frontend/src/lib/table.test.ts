@@ -4,11 +4,23 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { features, searchOnly, toColumns, type Column } from "./table";
 
-type Row = { id: number; name: string; status: string; organization: string | null; value: number | null };
+type Row = {
+  id: number;
+  name: string;
+  status: string;
+  organization: string | null;
+  value: number | null;
+};
 
 const columns: Column<Row>[] = [
   { id: "name", header: "Name", value: (row) => row.name, text: true },
-  { id: "status", header: "Status", value: (row) => row.status, text: true, order: ["Lead", "Qualified", "Customer"] },
+  {
+    id: "status",
+    header: "Status",
+    value: (row) => row.status,
+    text: true,
+    order: ["Lead", "Qualified", "Customer"],
+  },
   { id: "organization", header: "Organization", value: (row) => row.organization, text: true },
   { id: "value", header: "Value", value: (row) => row.value },
 ];
@@ -36,10 +48,14 @@ function Ids({ search = "", sort, status }: State) {
       sorting: sort ? [{ id: sort[0], desc: sort[1] === "down" }] : [],
     },
   });
-  return table.getRowModel().rows.map((row) => row.original.id).join(",");
+  return table
+    .getRowModel()
+    .rows.map((row) => row.original.id)
+    .join(",");
 }
 
-const ids = (state: State) => renderToStaticMarkup(createElement(Ids, state)).split(",").filter(Boolean).map(Number);
+const ids = (state: State) =>
+  renderToStaticMarkup(createElement(Ids, state)).split(",").filter(Boolean).map(Number);
 
 describe("the search", () => {
   it("ignores upper and lower case", () => {

@@ -4,7 +4,16 @@ import re
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 from backend import db
 
@@ -126,7 +135,7 @@ class NewDeal(Fields):
 class ActivityChange(Fields):
     type: Literal["Note", "Call", "Email"] = "Note"
     description: LongText = ""
-    happened_at: Moment = None
+    happened_at: Moment = Field(default_factory=db.now)
     follow_up_date: Annotated[Day | None, Blank] = None
     done: bool = False
 

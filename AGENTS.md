@@ -12,9 +12,14 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Tests
+## Checks
 
-Run `npm test` before you finish a piece of work, and finish only when a full run passes. The command runs the type check, the unit tests, the backend tests and the end-to-end tests. It stops at the first suite that fails. If a test fails, fix the cause, then run `npm test` again.
+Run `npm run check` before you finish a piece of work, and finish only when a full run passes. It checks the formatting, the lint rules, the types and the repo for secrets, and it runs the unit tests with their coverage. If all of these pass, it runs the end-to-end tests. If a check fails, fix the cause, then run `npm run check` again. Ask the user before you change a rule or switch it off.
+
+Use these while you work:
+
+- `npm run check:quick`: the same checks without the end-to-end tests
+- `npm run format`: fixes the formatting
 
 The tests start their own copy of Accountable, with their own ports and databases. If the user has Accountable open, leave it open.
 

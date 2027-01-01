@@ -1,7 +1,8 @@
 import { choose, day, expect, fieldDay, test, type Page } from "./helpers";
 
 const timeline = (page: Page) => page.getByRole("region", { name: "Timeline" });
-const entry = (page: Page, text: string) => timeline(page).getByRole("listitem").filter({ hasText: text });
+const entry = (page: Page, text: string) =>
+  timeline(page).getByRole("listitem").filter({ hasText: text });
 
 async function log(page: Page, type: string, description: string, followUp?: string) {
   await timeline(page).getByRole("button", { name: "Log activity" }).first().click();
@@ -13,9 +14,17 @@ async function log(page: Page, type: string, description: string, followUp?: str
   await expect(form).toBeHidden();
 }
 
-test("log a note, a call and an email on a deal, and find them on the page of its contact", async ({ page, add }) => {
+test("log a note, a call and an email on a deal, and find them on the page of its contact", async ({
+  page,
+  add,
+}) => {
   const contact = await add("contacts", { name: "Zoe Hart" });
-  const { deal } = await add("deals", { name: "Kite tablets", stage: "New", value: 900, contact_id: contact.id });
+  const { deal } = await add("deals", {
+    name: "Kite tablets",
+    stage: "New",
+    value: 900,
+    contact_id: contact.id,
+  });
   await page.goto(`/deals/${deal.id}`);
   await expect(timeline(page).getByText("Nothing logged yet.")).toBeVisible();
   await expect(timeline(page).getByText("Add a note, a call or an email.")).toBeVisible();
@@ -29,7 +38,9 @@ test("log a note, a call and an email on a deal, and find them on the page of it
 
   // The page of the contact names the deal, and adds an entry of its own on top.
   await page.getByRole("link", { name: "Zoe Hart" }).click();
-  await expect(entry(page, "Sent the quote").getByRole("link", { name: "Kite tablets" })).toBeVisible();
+  await expect(
+    entry(page, "Sent the quote").getByRole("link", { name: "Kite tablets" }),
+  ).toBeVisible();
   await log(page, "Call", "Said hello");
   await expect(timeline(page).getByRole("listitem").first()).toContainText("Said hello");
   await expect(entry(page, "Said hello").getByRole("link")).toBeHidden();
@@ -41,7 +52,12 @@ test("log a note, a call and an email on a deal, and find them on the page of it
 
 test("change, finish, reopen and delete an activity", async ({ page, add }) => {
   const contact = await add("contacts", { name: "Zoe Hart" });
-  await add("activities", { type: "Call", description: "Agreed the price", contact_id: contact.id, follow_up_date: fieldDay(-2) });
+  await add("activities", {
+    type: "Call",
+    description: "Agreed the price",
+    contact_id: contact.id,
+    follow_up_date: fieldDay(-2),
+  });
   await add("activities", { type: "Note", description: "Newest entry", contact_id: contact.id });
   await page.goto(`/contacts/${contact.id}`);
   const call = entry(page, "Agreed the price");
@@ -70,7 +86,10 @@ test("change, finish, reopen and delete an activity", async ({ page, add }) => {
   await expect(timeline(page).getByRole("listitem").first()).toContainText("Newest entry");
 
   await changed.getByRole("button", { name: "Delete" }).click();
-  await page.getByRole("alertdialog", { name: "Delete this call?" }).getByRole("button", { name: "Delete" }).click();
+  await page
+    .getByRole("alertdialog", { name: "Delete this call?" })
+    .getByRole("button", { name: "Delete" })
+    .click();
   await expect(changed).toBeHidden();
   await expect(entry(page, "Newest entry")).toBeVisible();
 });
@@ -82,13 +101,26 @@ test("a description is needed, and a time cannot be in the future", async ({ pag
   const form = page.getByRole("dialog", { name: "Log activity" });
   await form.getByLabel("When").fill(`${fieldDay(2)}T09:30`);
   await form.getByRole("button", { name: "Save" }).click();
-  await expect(form.getByLabel("Description")).toHaveAccessibleDescription("Enter a description with at most 5,000 characters.");
-  await expect(form.getByLabel("When")).toHaveAccessibleDescription("Enter a full date and time that is not in the future.");
+  await expect(form.getByLabel("Description")).toHaveAccessibleDescription(
+    "Enter a description with at most 5,000 characters.",
+  );
+  await expect(form.getByLabel("When")).toHaveAccessibleDescription(
+    "Enter a full date and time that is not in the future.",
+  );
 });
 
-test("a move adds a stage entry to both timelines and to recent activity", async ({ page, add, request }) => {
+test("a move adds a stage entry to both timelines and to recent activity", async ({
+  page,
+  add,
+  request,
+}) => {
   const contact = await add("contacts", { name: "Zoe Hart" });
-  const { deal } = await add("deals", { name: "Kite tablets", stage: "Proposal", value: 900, contact_id: contact.id });
+  const { deal } = await add("deals", {
+    name: "Kite tablets",
+    stage: "Proposal",
+    value: 900,
+    contact_id: contact.id,
+  });
   await request.post(`/api/deals/${deal.id}/move`, { data: { stage: "Negotiation", above: null } });
   for (const address of [`/deals/${deal.id}`, `/contacts/${contact.id}`]) {
     await page.goto(address);
@@ -97,7 +129,10 @@ test("a move adds a stage entry to both timelines and to recent activity", async
     await expect(moved.getByRole("button")).toHaveCount(0);
   }
   await page.goto("/");
-  const recent = page.getByRole("region", { name: "Recent activity" }).getByRole("listitem").first();
+  const recent = page
+    .getByRole("region", { name: "Recent activity" })
+    .getByRole("listitem")
+    .first();
   await expect(recent).toContainText("Moved from Proposal to Negotiation");
   await recent.getByRole("link", { name: "Kite tablets" }).click();
   await expect(page).toHaveURL(`/deals/${deal.id}`);

@@ -3,10 +3,21 @@ import { card, choose, column, expect, fieldDay, pickUp, row, test, type Page } 
 
 /** Check the contrast of all text, and the names and roles of all controls. */
 async function check(page: Page, name: string, part = "body") {
-  const { violations, passes } = await new AxeBuilder({ page }).include(part).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  const found = violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => `${node.target} ${node.any[0]?.message ?? ""}`).join(" | ")}`);
+  const { violations, passes } = await new AxeBuilder({ page })
+    .include(part)
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  const found = violations.map(
+    ({ id, nodes }) =>
+      `${id}: ${nodes.map((node) => `${node.target} ${node.any[0]?.message ?? ""}`).join(" | ")}`,
+  );
   expect.soft(found, name).toEqual([]);
-  expect.soft(passes.map(({ id }) => id), name).toContain("color-contrast");
+  expect
+    .soft(
+      passes.map(({ id }) => id),
+      name,
+    )
+    .toContain("color-contrast");
 }
 
 /** True if the focused control has a visible outline, or if no control has the focus. A card of the board has its outline on its child. */
@@ -37,11 +48,17 @@ test("add, change and delete a record with the keyboard only", async ({ page }) 
     for (let turn = 0; turn < 200; turn++) {
       if (await control.evaluate((one) => one === document.activeElement)) return;
       await press("Tab");
-      expect(await hasOutline(page), await page.evaluate(() => document.activeElement!.outerHTML.slice(0, 200))).toBe(true);
+      expect(
+        await hasOutline(page),
+        await page.evaluate(() => document.activeElement!.outerHTML.slice(0, 200)),
+      ).toBe(true);
     }
     throw new Error(`Tab never reaches ${name}`);
   }
-  const inDialog = () => page.evaluate(() => Boolean(document.activeElement!.closest("[role=dialog], [role=alertdialog]")));
+  const inDialog = () =>
+    page.evaluate(() =>
+      Boolean(document.activeElement!.closest("[role=dialog], [role=alertdialog]")),
+    );
 
   await reach("Add organization");
   await press("Enter");
@@ -71,7 +88,9 @@ test("add, change and delete a record with the keyboard only", async ({ page }) 
 
   await reach("Delete Aardvark Kites and Sails");
   await press("Enter");
-  await expect(page.getByRole("alertdialog", { name: "Delete Aardvark Kites and Sails?" })).toBeVisible();
+  await expect(
+    page.getByRole("alertdialog", { name: "Delete Aardvark Kites and Sails?" }),
+  ).toBeVisible();
   for (let turn = 0; turn < 5; turn++) {
     await press("Tab");
     expect(await inDialog()).toBe(true);
@@ -128,7 +147,10 @@ test("every control on the pipeline has a visible outline", async ({ page }) => 
   await expect(last).toBeVisible();
   while (!(await last.evaluate((one) => one === document.activeElement))) {
     await page.keyboard.press("Tab");
-    expect(await hasOutline(page), await page.evaluate(() => document.activeElement!.outerHTML.slice(0, 200))).toBe(true);
+    expect(
+      await hasOutline(page),
+      await page.evaluate(() => document.activeElement!.outerHTML.slice(0, 200)),
+    ).toBe(true);
   }
 });
 
@@ -173,12 +195,21 @@ test("the contrast is enough on every screen", async ({ page, read, allow }) => 
   for (const [address, ready] of screens) {
     await page.goto(address);
     await expect(page.getByText(ready).first()).toBeVisible();
-    expect.soft((await page.locator(".panel, h1").first().boundingBox())!.y, `the space above ${address}`).toBeGreaterThan(10);
+    expect
+      .soft(
+        (await page.locator(".panel, h1").first().boundingBox())!.y,
+        `the space above ${address}`,
+      )
+      .toBeGreaterThan(10);
     await check(page, address);
   }
 });
 
-test("the contrast is enough on every empty screen, and on a screen with no answer", async ({ page, data, allow }) => {
+test("the contrast is enough on every empty screen, and on a screen with no answer", async ({
+  page,
+  data,
+  allow,
+}) => {
   data.empty();
   for (const address of ["/", "/organizations", "/contacts", "/deals", "/pipeline"]) {
     await page.goto(address);
@@ -194,7 +225,13 @@ test("the contrast is enough on every empty screen, and on a screen with no answ
 
 test("the contrast is enough in every dialog and message", async ({ page, read, add }) => {
   const contact = await add("contacts", { name: "Zoe Hart" });
-  await add("deals", { name: "Kite tablets", stage: "Negotiation", value: 900, contact_id: contact.id, expected_close_date: fieldDay(90) });
+  await add("deals", {
+    name: "Kite tablets",
+    stage: "Negotiation",
+    value: 900,
+    contact_id: contact.id,
+    expected_close_date: fieldDay(90),
+  });
   const dialog = "[role=dialog], [role=alertdialog]";
   for (const [address, button] of [
     ["/organizations", "Add organization"],
@@ -230,20 +267,47 @@ test("the contrast is enough in every dialog and message", async ({ page, read, 
 /** The pairs of texts that touch each other, and the texts that leave the window at the side. */
 const faults = (page: Page) =>
   page.evaluate(() => {
-    type Box = { node: Node; text: string; left: number; right: number; top: number; bottom: number };
+    type Box = {
+      node: Node;
+      text: string;
+      left: number;
+      right: number;
+      top: number;
+      bottom: number;
+    };
     const boxes: Box[] = [];
-    const walker = document.createTreeWalker(document.querySelector("[role=dialog], [role=alertdialog]") ?? document.body, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(
+      document.querySelector("[role=dialog], [role=alertdialog]") ?? document.body,
+      NodeFilter.SHOW_TEXT,
+    );
     while (walker.nextNode()) {
       const text = walker.currentNode.textContent!.trim();
       const parent = walker.currentNode.parentElement!;
-      if (!text || !parent.checkVisibility() || parent.closest("script, style, .sr-only, [aria-live]")) continue;
+      if (
+        !text ||
+        !parent.checkVisibility() ||
+        parent.closest("script, style, .sr-only, [aria-live]")
+      )
+        continue;
       const range = document.createRange();
       range.selectNodeContents(walker.currentNode);
       for (const rect of range.getClientRects()) {
         // A text inside a smaller box shows only the part in that box.
-        const box: Box = { node: walker.currentNode, text: text.slice(0, 30), left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+        const box: Box = {
+          node: walker.currentNode,
+          text: text.slice(0, 30),
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+        };
         for (let element: Element | null = parent; element; element = element.parentElement) {
-          if (getComputedStyle(element).overflow === "visible" || element === document.documentElement || element === document.body) continue;
+          if (
+            getComputedStyle(element).overflow === "visible" ||
+            element === document.documentElement ||
+            element === document.body
+          )
+            continue;
           const edge = element.getBoundingClientRect();
           box.left = Math.max(box.left, edge.left);
           box.right = Math.min(box.right, edge.right);
@@ -253,7 +317,9 @@ const faults = (page: Page) =>
         if (box.right - box.left > 1 && box.bottom - box.top > 1) boxes.push(box);
       }
     }
-    const found = boxes.filter((box) => box.right > innerWidth + 1 || box.left < -1).map((box) => `outside: ${box.text}`);
+    const found = boxes
+      .filter((box) => box.right > innerWidth + 1 || box.left < -1)
+      .map((box) => `outside: ${box.text}`);
     for (const [index, a] of boxes.entries())
       for (const b of boxes.slice(index + 1)) {
         // The sign for a shortened text lies on that same text.
@@ -262,7 +328,8 @@ const faults = (page: Page) =>
         const high = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (wide > 2 && high > 5) found.push(`${a.text} / ${b.text}`);
       }
-    if (document.documentElement.scrollWidth > innerWidth) found.push(`sideways scroll: ${document.documentElement.scrollWidth}`);
+    if (document.documentElement.scrollWidth > innerWidth)
+      found.push(`sideways scroll: ${document.documentElement.scrollWidth}`);
     return found;
   });
 
@@ -272,7 +339,12 @@ test("long names and large values fit on every screen", async ({ page, data, add
   const word = "W".repeat(200);
   const words = "Wonderfully long name ".repeat(10).slice(0, 199) + "!";
   const industry = "Manufacturing and ".repeat(11).slice(0, 199) + "!";
-  const organization = await add("organizations", { name: word, website: `${"w".repeat(60)}.example.com`, industry, notes: word });
+  const organization = await add("organizations", {
+    name: word,
+    website: `${"w".repeat(60)}.example.com`,
+    industry,
+    notes: word,
+  });
   const contact = await add("contacts", {
     name: words,
     email: `${"w".repeat(60)}@example.com`,
@@ -281,12 +353,37 @@ test("long names and large values fit on every screen", async ({ page, data, add
     organization_id: organization.id,
   });
   const long = { value: 999_999_999, organization_id: organization.id, contact_id: contact.id };
-  const { deal } = await add("deals", { ...long, name: word, stage: "Negotiation", expected_close_date: fieldDay(-2) });
-  for (const stage of ["New", "Qualified", "Proposal", "Won", "Lost"]) await add("deals", { ...long, name: words, stage });
-  await add("activities", { type: "Call", description: word, deal_id: deal.id, follow_up_date: fieldDay(-2) });
-  await add("activities", { type: "Note", description: words.repeat(5), contact_id: contact.id, follow_up_date: fieldDay() });
+  const { deal } = await add("deals", {
+    ...long,
+    name: word,
+    stage: "Negotiation",
+    expected_close_date: fieldDay(-2),
+  });
+  for (const stage of ["New", "Qualified", "Proposal", "Won", "Lost"])
+    await add("deals", { ...long, name: words, stage });
+  await add("activities", {
+    type: "Call",
+    description: word,
+    deal_id: deal.id,
+    follow_up_date: fieldDay(-2),
+  });
+  await add("activities", {
+    type: "Note",
+    description: words.repeat(5),
+    contact_id: contact.id,
+    follow_up_date: fieldDay(),
+  });
 
-  for (const address of ["/", "/organizations", "/contacts", "/deals", "/pipeline", `/organizations/${organization.id}`, `/contacts/${contact.id}`, `/deals/${deal.id}`]) {
+  for (const address of [
+    "/",
+    "/organizations",
+    "/contacts",
+    "/deals",
+    "/pipeline",
+    `/organizations/${organization.id}`,
+    `/contacts/${contact.id}`,
+    `/deals/${deal.id}`,
+  ]) {
     await page.goto(address);
     await expect(page.getByText(/^W/).first()).toBeVisible();
     expect.soft(await faults(page), address).toEqual([]);
@@ -307,9 +404,13 @@ test("with less motion, no card slides and a move still works", async ({ page })
   const one = card(page, "Order system link");
   await pickUp(page, one);
   await page.keyboard.press("ArrowDown");
-  await expect(page.getByText("You have moved the item from position 1 to position 2")).toBeAttached();
+  await expect(
+    page.getByText("You have moved the item from position 1 to position 2"),
+  ).toBeAttached();
   const seconds = await page.evaluate(() =>
-    [...document.querySelectorAll("[data-rfd-draggable-id]")].map((item) => Math.max(...getComputedStyle(item).transitionDuration.split(",").map(parseFloat))),
+    [...document.querySelectorAll("[data-rfd-draggable-id]")].map((item) =>
+      Math.max(...getComputedStyle(item).transitionDuration.split(",").map(parseFloat)),
+    ),
   );
   expect(Math.max(...seconds)).toBeLessThanOrEqual(0.001);
   await page.keyboard.press("Space");

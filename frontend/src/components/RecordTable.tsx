@@ -1,6 +1,15 @@
 import { useTable, type PaginationState, type SortingState } from "@tanstack/react-table";
 import { cn } from "cn";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -48,7 +57,12 @@ export function RecordTable<Row extends { id: number; name: string }>(props: Pro
     columns: definitions,
     data: rows,
     getRowId: (row) => String(row.id),
-    state: { globalFilter: search, columnFilters: filter ? [filter] : [], sorting, pagination: page },
+    state: {
+      globalFilter: search,
+      columnFilters: filter ? [filter] : [],
+      sorting,
+      pagination: page,
+    },
     onSortingChange: setSorting,
     onPaginationChange: setPage,
     enableSortingRemoval: false,
@@ -66,7 +80,10 @@ export function RecordTable<Row extends { id: number; name: string }>(props: Pro
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative w-72">
-          <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-quiet" aria-hidden />
+          <Search
+            className="pointer-events-none absolute top-2.5 left-3 size-4 text-quiet"
+            aria-hidden
+          />
           <Input
             ref={searchBox}
             type="search"
@@ -119,16 +136,36 @@ export function RecordTable<Row extends { id: number; name: string }>(props: Pro
                 {row.getAllCells().map((cell, index) => {
                   const column = columns[index];
                   return (
-                    <td key={cell.id} className={cn("px-3 py-2.5 align-middle wrap-anywhere first:pl-6", column.mono && "mono")}>
-                      {column.cell ? column.cell(row.original) : <span className="line-clamp-2">{column.value(row.original)}</span>}
+                    <td
+                      key={cell.id}
+                      className={cn(
+                        "px-3 py-2.5 align-middle wrap-anywhere first:pl-6",
+                        column.mono && "mono",
+                      )}
+                    >
+                      {column.cell ? (
+                        column.cell(row.original)
+                      ) : (
+                        <span className="line-clamp-2">{column.value(row.original)}</span>
+                      )}
                     </td>
                   );
                 })}
                 <td className="pr-4 text-right whitespace-nowrap">
-                  <Button variant="ghost" size="icon" aria-label={`Edit ${row.original.name}`} onClick={() => onEdit(row.original)}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Edit ${row.original.name}`}
+                    onClick={() => onEdit(row.original)}
+                  >
                     <Pencil aria-hidden />
                   </Button>
-                  <Button variant="ghost" size="icon" aria-label={`Delete ${row.original.name}`} onClick={() => onDelete(row.original)}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Delete ${row.original.name}`}
+                    onClick={() => onDelete(row.original)}
+                  >
                     <Trash2 aria-hidden />
                   </Button>
                 </td>
@@ -163,13 +200,22 @@ export function RecordTable<Row extends { id: number; name: string }>(props: Pro
           {pages > 1 && (
             <div className="flex items-center gap-2">
               {/* A disabled button loses the focus. These two buttons only look disabled, so they keep it. */}
-              <PageButton label="Previous page" off={page.pageIndex === 0} onClick={() => table.previousPage()}>
+              <PageButton
+                label="Previous page"
+                off={page.pageIndex === 0}
+                onClick={() => table.previousPage()}
+              >
                 <ChevronLeft aria-hidden />
               </PageButton>
               <span>
-                Page <span className="mono">{page.pageIndex + 1}</span> of <span className="mono">{pages}</span>
+                Page <span className="mono">{page.pageIndex + 1}</span> of{" "}
+                <span className="mono">{pages}</span>
               </span>
-              <PageButton label="Next page" off={page.pageIndex === pages - 1} onClick={() => table.nextPage()}>
+              <PageButton
+                label="Next page"
+                off={page.pageIndex === pages - 1}
+                onClick={() => table.nextPage()}
+              >
                 <ChevronRight aria-hidden />
               </PageButton>
             </div>
@@ -180,9 +226,26 @@ export function RecordTable<Row extends { id: number; name: string }>(props: Pro
   );
 }
 
-function PageButton({ label, off, onClick, children }: { label: string; off: boolean; onClick: () => void; children: ReactNode }) {
+function PageButton({
+  label,
+  off,
+  onClick,
+  children,
+}: {
+  label: string;
+  off: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
-    <Button variant="ghost" size="icon" aria-label={label} aria-disabled={off} className="aria-disabled:opacity-40" onClick={() => off || onClick()}>
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={label}
+      aria-disabled={off}
+      className="aria-disabled:opacity-40"
+      onClick={() => off || onClick()}
+    >
       {children}
     </Button>
   );

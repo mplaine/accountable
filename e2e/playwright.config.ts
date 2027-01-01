@@ -46,7 +46,10 @@ export default defineConfig({
       cwd: root,
       port: WEB_PORT + worker,
       reuseExistingServer: false,
-      env: { ACCOUNTABLE_PORT: String(WEB_PORT + worker), ACCOUNTABLE_API: `http://127.0.0.1:${API_PORT + worker}` } as Record<string, string>,
+      env: {
+        ACCOUNTABLE_PORT: String(WEB_PORT + worker),
+        ACCOUNTABLE_API: `http://127.0.0.1:${API_PORT + worker}`,
+      } as Record<string, string>,
     },
   ]).flat(),
 });

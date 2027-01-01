@@ -31,7 +31,12 @@ describe("isLate", () => {
   });
 
   it.each(["Won", "Lost"] as const)("is false for a deal in %s", (stage) => {
-    expect(isLate(deal(1, stage, 0, { expected_close_date: "2026-12-01", closed_date: "2027-01-02" }), TODAY)).toBe(false);
+    expect(
+      isLate(
+        deal(1, stage, 0, { expected_close_date: "2026-12-01", closed_date: "2027-01-02" }),
+        TODAY,
+      ),
+    ).toBe(false);
   });
 });
 
@@ -46,11 +51,19 @@ describe("closeDate", () => {
 describe("figures", () => {
   it("add the exact amounts first and round the total once", () => {
     const ten = { value: 10, probability: 5 };
-    expect(figures([deal(1, "New", 0, ten), deal(2, "New", 1, ten)])).toEqual({ count: 2, value: 20, expected: 1 });
+    expect(figures([deal(1, "New", 0, ten), deal(2, "New", 1, ten)])).toEqual({
+      count: 2,
+      value: 20,
+      expected: 1,
+    });
   });
 
   it("round a half up", () => {
-    expect(figures([deal(1, "New", 0, { value: 50, probability: 5 })])).toEqual({ count: 1, value: 50, expected: 3 });
+    expect(figures([deal(1, "New", 0, { value: 50, probability: 5 })])).toEqual({
+      count: 1,
+      value: 50,
+      expected: 3,
+    });
   });
 
   it("are zero with no deals", () => {
@@ -91,14 +104,17 @@ describe("moveCard", () => {
     ["Qualified", 20],
     ["Proposal", 40],
     ["Negotiation", 70],
-  ] as const)("gives the usual probability of %s and keeps the expected date", (stage, probability) => {
-    expect(card(moveCard(board, 1, stage, null, TODAY), 1)).toMatchObject({
-      stage,
-      probability,
-      expected_close_date: "2027-02-01",
-      closed_date: null,
-    });
-  });
+  ] as const)(
+    "gives the usual probability of %s and keeps the expected date",
+    (stage, probability) => {
+      expect(card(moveCard(board, 1, stage, null, TODAY), 1)).toMatchObject({
+        stage,
+        probability,
+        expected_close_date: "2027-02-01",
+        closed_date: null,
+      });
+    },
+  );
 
   it.each([
     ["Won", 100],
@@ -113,7 +129,10 @@ describe("moveCard", () => {
   });
 
   it("clears the closed date of a reopened deal", () => {
-    expect(card(moveCard(board, 4, "New", null, TODAY), 4)).toMatchObject({ probability: 5, closed_date: null });
+    expect(card(moveCard(board, 4, "New", null, TODAY), 4)).toMatchObject({
+      probability: 5,
+      closed_date: null,
+    });
   });
 
   it("does not change the deals that it was given", () => {

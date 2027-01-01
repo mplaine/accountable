@@ -55,11 +55,16 @@ export const test = base.extend<Fixtures>({
   read: async ({ request }, use) => use(async (path) => (await request.get(`/api${path}`)).json()),
   page: async ({ page, allowed }, use) => {
     const problems: string[] = [];
-    page.on("console", (message) => message.type() === "error" && problems.push(`${message.text()} ${message.location().url}`));
+    page.on(
+      "console",
+      (message) =>
+        message.type() === "error" && problems.push(`${message.text()} ${message.location().url}`),
+    );
     page.on("pageerror", (error) => problems.push(String(error)));
     page.on("request", (request) => {
       const { protocol, hostname } = new URL(request.url());
-      if (/^(http|ws)/.test(protocol) && hostname !== "localhost") problems.push(`A request to another computer: ${request.url()}`);
+      if (/^(http|ws)/.test(protocol) && hostname !== "localhost")
+        problems.push(`A request to another computer: ${request.url()}`);
     });
     await use(page);
     for (const error of allowed) {
@@ -71,7 +76,8 @@ export const test = base.extend<Fixtures>({
 });
 
 /** The row of a table that holds a name. */
-export const row = (page: Page, name: string) => page.getByRole("row").filter({ has: page.getByRole("link", { name, exact: true }) });
+export const row = (page: Page, name: string) =>
+  page.getByRole("row").filter({ has: page.getByRole("link", { name, exact: true }) });
 
 /** The first cell of every row, from top to bottom. */
 export const names = (page: Page) => page.locator("tbody tr td:first-child").allInnerTexts();
@@ -94,7 +100,12 @@ export async function pick(scope: Page | Locator, label: string, name: string) {
 /** A date as the screens show it, some days from today. */
 export function day(days = 0) {
   const date = new Date(Date.now() + days * 86_400_000);
-  return date.toLocaleDateString("en-US", { timeZone: TZ, month: "short", day: "numeric", year: "numeric" });
+  return date.toLocaleDateString("en-US", {
+    timeZone: TZ,
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 /** The same date for a date field. */
@@ -103,13 +114,17 @@ export function fieldDay(days = 0) {
 }
 
 /** A column and a card of the board. */
-export const column = (page: Page, stage: string) => page.getByRole("region", { name: stage, exact: true });
-export const card = (page: Page | Locator, name: string) => page.getByRole("group", { name, exact: true });
+export const column = (page: Page, stage: string) =>
+  page.getByRole("region", { name: stage, exact: true });
+export const card = (page: Page | Locator, name: string) =>
+  page.getByRole("group", { name, exact: true });
 
 /** Pick a card up with the mouse and hold it over a place. `above` is the card below the new place. */
 export async function carry(page: Page, name: string, stage: string, above?: string) {
   const from = (await card(page, name).boundingBox())!;
-  const to = (await (above ? card(column(page, stage), above) : column(page, stage)).boundingBox())!;
+  const to = (await (
+    above ? card(column(page, stage), above) : column(page, stage)
+  ).boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(from.x + from.width / 2 + 8, from.y + from.height / 2, { steps: 3 });

@@ -1,16 +1,24 @@
 from datetime import date
 
 import pytest
-from sqlalchemy import insert, select
+from sqlalchemy import select
 
 from backend import db, rules
+from backend.records import add_record
 
 pytestmark = pytest.mark.usefixtures("empty_database")
 
 
 def add_deal(connection, stage="New", new=True, **fields):
-    row = {"name": "Website rebuild", "stage": stage, "value": 1000, "probability": 0, "position": 0, **fields}
-    deal = connection.execute(insert(db.deals), row).inserted_primary_key.id
+    row = {
+        "name": "Website rebuild",
+        "stage": stage,
+        "value": 1000,
+        "probability": 0,
+        "position": 0,
+        **fields,
+    }
+    deal = add_record(connection, db.deals, row)
     if new:
         rules.change_stage(connection, deal, stage, new=True)
     return deal
@@ -22,13 +30,22 @@ def read(connection, deal):
 
 def entries(connection, deal):
     changes = db.stage_changes
-    rows = connection.execute(select(changes).where(changes.c.deal_id == deal).order_by(changes.c.id))
+    rows = connection.execute(
+        select(changes).where(changes.c.deal_id == deal).order_by(changes.c.id)
+    )
     return [(row.from_stage, row.to_stage) for row in rows]
 
 
 @pytest.mark.parametrize(
     ("stage", "usual"),
-    [("New", 5), ("Qualified", 20), ("Proposal", 40), ("Negotiation", 70), ("Won", 100), ("Lost", 0)],
+    [
+        ("New", 5),
+        ("Qualified", 20),
+        ("Proposal", 40),
+        ("Negotiation", 70),
+        ("Won", 100),
+        ("Lost", 0),
+    ],
 )
 def test_each_stage_gives_its_usual_probability(stage, usual):
     with db.transaction() as connection:
@@ -51,7 +68,7 @@ def test_a_closed_stage_sets_the_closed_date_and_keeps_the_expected_date(stage):
 
 def test_a_won_deal_makes_its_main_contact_a_customer_for_good():
     with db.transaction() as connection:
-        contact = connection.execute(insert(db.contacts), {"name": "Priya Shah", "status": "Lead"}).inserted_primary_key.id
+        contact = add_record(connection, db.contacts, {"name": "Priya Shah", "status": "Lead"})
         status = select(db.contacts.c.status).where(db.contacts.c.id == contact)
         deal = add_deal(connection, contact_id=contact)
         assert rules.change_stage(connection, deal, "Won") == "Priya Shah"

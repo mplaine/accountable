@@ -38,7 +38,10 @@ export function funnelSteps(steps: { stage: string; value: number }[], width: nu
     return {
       top,
       low,
-      path: value > 0 ? `M${middle - x1} ${y + CORNER}H${middle + x1}L${middle + x2} ${y + TALL - CORNER}H${middle - x2}Z` : null,
+      path:
+        value > 0
+          ? `M${middle - x1} ${y + CORNER}H${middle + x1}L${middle + x2} ${y + TALL - CORNER}H${middle - x2}Z`
+          : null,
       inside,
       nameX: inside ? middle : middle + top + 12,
       lineX: inside ? middle + side + 16 : middle + top + 12 + name + 12,

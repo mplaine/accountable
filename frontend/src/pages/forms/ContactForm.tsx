@@ -21,13 +21,16 @@ export function ContactForm({ record, onClose }: Props) {
   });
   const text = (name: "name" | "email" | "phone" | "job_title") => ({
     value: values[name],
-    onChange: (event: { target: { value: string } }) => setValues({ ...values, [name]: event.target.value }),
+    onChange: (event: { target: { value: string } }) =>
+      setValues({ ...values, [name]: event.target.value }),
   });
 
   return (
     <FormDialog
       title={record ? "Edit contact" : "Add contact"}
-      onSave={() => (record ? api.change("contacts", record.id, values) : api.add("contacts", values))}
+      onSave={() =>
+        record ? api.change("contacts", record.id, values) : api.add("contacts", values)
+      }
       onClose={onClose}
     >
       <Field name="name" label="Name" problem="Enter a name with at most 200 characters.">
@@ -35,13 +38,26 @@ export function ContactForm({ record, onClose }: Props) {
       </Field>
       <div className="grid grid-cols-2 items-start gap-4">
         <Field name="status" label="Status">
-          {(control) => <Choice {...control} options={STATUSES} value={values.status} onChange={(status) => setValues({ ...values, status })} />}
+          {(control) => (
+            <Choice
+              {...control}
+              options={STATUSES}
+              value={values.status}
+              onChange={(status) => setValues({ ...values, status })}
+            />
+          )}
         </Field>
         <Field name="job_title" label="Job title" problem="Use at most 200 characters.">
           {(control) => <Input {...control} {...text("job_title")} />}
         </Field>
-        <Field name="email" label="Email" problem="Enter an email address such as name@example.com.">
-          {(control) => <Input {...control} {...text("email")} pattern="\s*[^\s@]+@[^\s@]+\.[^\s@]+\s*" />}
+        <Field
+          name="email"
+          label="Email"
+          problem="Enter an email address such as name@example.com."
+        >
+          {(control) => (
+            <Input {...control} {...text("email")} pattern="\s*[^\s@]+@[^\s@]+\.[^\s@]+\s*" />
+          )}
         </Field>
         <Field name="phone" label="Phone" problem="Use at most 200 characters.">
           {(control) => <Input {...control} {...text("phone")} />}

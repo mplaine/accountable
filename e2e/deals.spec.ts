@@ -46,14 +46,26 @@ test("add a deal, and change its stage, probability and date in the form", async
   await expect(row(page, "Kite tablets and cases")).toContainText(day(30));
 });
 
-test("the deals start with the latest close date, and stages sort in their own order", async ({ page }) => {
+test("the deals start with the latest close date, and stages sort in their own order", async ({
+  page,
+}) => {
   await page.goto("/deals");
-  await expect(page.getByRole("columnheader", { name: "Close date" })).toHaveAttribute("aria-sort", "descending");
+  await expect(page.getByRole("columnheader", { name: "Close date" })).toHaveAttribute(
+    "aria-sort",
+    "descending",
+  );
   await expect(page.getByText("50 deals")).toBeVisible();
   expect((await names(page))[0]).toBe("Laptop rollout");
   await page.getByRole("columnheader", { name: "Stage" }).getByRole("button").click();
   const stages = await page.locator("tbody tr td:nth-child(4)").allInnerTexts();
-  expect([...new Set(stages)]).toEqual(["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]);
+  expect([...new Set(stages)]).toEqual([
+    "New",
+    "Qualified",
+    "Proposal",
+    "Negotiation",
+    "Won",
+    "Lost",
+  ]);
 });
 
 test("a late deal says so in the table, on its page and on its card", async ({ page }) => {
@@ -66,12 +78,23 @@ test("a late deal says so in the table, on its page and on its card", async ({ p
   await expect(page.getByText("Late", { exact: true })).toBeVisible();
   await expect(page.getByText("Expected close")).toBeVisible();
   await page.goto("/pipeline");
-  await expect(page.getByRole("group", { name: "Clinic move" }).getByText("Late", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("group", { name: "Clinic move" }).getByText("Late", { exact: true }),
+  ).toBeVisible();
 });
 
-test("a won deal makes its main contact a customer, and a reopened deal shows its earlier date", async ({ page, add }) => {
+test("a won deal makes its main contact a customer, and a reopened deal shows its earlier date", async ({
+  page,
+  add,
+}) => {
   const contact = await add("contacts", { name: "Zoe Hart" });
-  const { deal } = await add("deals", { name: "Kite tablets", stage: "Negotiation", value: 900, contact_id: contact.id, expected_close_date: fieldDay(20) });
+  const { deal } = await add("deals", {
+    name: "Kite tablets",
+    stage: "Negotiation",
+    value: 900,
+    contact_id: contact.id,
+    expected_close_date: fieldDay(20),
+  });
   await page.goto(`/deals/${deal.id}`);
   await page.getByRole("button", { name: "Edit" }).click();
   const form = page.getByRole("dialog", { name: "Edit deal" });
@@ -96,7 +119,9 @@ test("a deleted deal takes its entries out of the timeline of its contact", asyn
   await page.goto("/contacts");
   await page.getByRole("searchbox").fill("priya");
   await page.getByRole("link", { name: "Priya Shah" }).click();
-  const entries = page.getByRole("region", { name: "Timeline" }).getByRole("link", { name: "Document system" });
+  const entries = page
+    .getByRole("region", { name: "Timeline" })
+    .getByRole("link", { name: "Document system" });
   await expect(entries.first()).toBeVisible();
   await page.goto("/deals");
   await page.getByRole("button", { name: "Delete Document system" }).click();

@@ -2,7 +2,7 @@
 
 import os
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from functools import cache
@@ -176,7 +176,7 @@ _one_at_a_time = Lock()
 
 
 @contextmanager
-def transaction() -> Iterator[Connection]:
+def transaction() -> Generator[Connection]:
     """Make every change in the block, or none of them.
 
     The lock keeps two requests apart. Otherwise SQLite can refuse one that reads first and then writes.
@@ -192,6 +192,7 @@ def has_tables(connection: Connection) -> bool:
 def prepare() -> None:
     """Fill a new database with the sample data. Change nothing in a database that has its tables."""
     from backend import sample  # `sample` needs the rules, and the rules need this file.
+
     with transaction() as connection:
         if not has_tables(connection):
             replace_all(connection, sample.build(today()))
@@ -206,7 +207,10 @@ def replace_all(connection: Connection, records: dict[str, list[dict]]) -> None:
     for one in metadata.sorted_tables:
         targets = LINKS | {"id": one.name}
         rows = [
-            {key: value + used.get(targets[key], 0) if key in targets and value else value for key, value in row.items()}
+            {
+                key: value + used.get(targets[key], 0) if key in targets and value else value
+                for key, value in row.items()
+            }
             for row in records.get(one.name, [])
         ]
         if rows:

@@ -55,7 +55,14 @@ export function ListPage<Row extends { id: number; name: string }>(props: Props<
         }
       </Loaded>
       {form && <Form record={form === "new" ? undefined : form} onClose={() => setForm(null)} />}
-      {leaving && <DeleteDialog kind={kind} id={leaving.id} ask={() => ask(leaving.id)} onClose={() => setLeaving(null)} />}
+      {leaving && (
+        <DeleteDialog
+          kind={kind}
+          id={leaving.id}
+          ask={() => ask(leaving.id)}
+          onClose={() => setLeaving(null)}
+        />
+      )}
     </>
   );
 }

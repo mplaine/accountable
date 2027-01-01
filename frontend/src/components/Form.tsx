@@ -1,5 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { ApiError } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -25,7 +33,9 @@ export function FormDialog({ title, onSave, onClose, children }: Props) {
   function show(wrong: Record<string, string>) {
     setErrors(wrong);
     // The focus goes to the first wrong field, after the messages appear.
-    requestAnimationFrame(() => form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
+    requestAnimationFrame(() =>
+      form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(),
+    );
   }
 
   async function save(event: FormEvent) {
@@ -72,10 +82,13 @@ export function FormDialog({ title, onSave, onClose, children }: Props) {
 /** Each control names its own rules and its own message. The backend checks every value again. */
 function wrongFields(form: HTMLFormElement) {
   const wrong: Record<string, string> = {};
-  for (const control of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-problem]")) {
+  for (const control of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+    "[data-problem]",
+  )) {
     const text = control.value.trim();
     const limit = control instanceof HTMLTextAreaElement ? 5000 : 200;
-    if (!control.validity.valid || (control.required && !text) || text.length > limit) wrong[control.name] = control.dataset.problem!;
+    if (!control.validity.valid || (control.required && !text) || text.length > limit)
+      wrong[control.name] = control.dataset.problem!;
   }
   return wrong;
 }
@@ -85,7 +98,13 @@ type FieldProps = {
   label: string;
   /** The message for a wrong value. */
   problem?: string;
-  children: (control: { id: string; name: string; "aria-invalid": boolean; "aria-describedby"?: string; "data-problem"?: string }) => ReactNode;
+  children: (control: {
+    id: string;
+    name: string;
+    "aria-invalid": boolean;
+    "aria-describedby"?: string;
+    "data-problem"?: string;
+  }) => ReactNode;
 };
 
 /** A label, its control, and the message beside it. */
@@ -97,7 +116,13 @@ export function Field({ name, label, problem, children }: FieldProps) {
       <label htmlFor={id} className="text-[13px] font-medium">
         {label}
       </label>
-      {children({ id, name, "aria-invalid": Boolean(error), "aria-describedby": error && `${id}-error`, "data-problem": problem })}
+      {children({
+        id,
+        name,
+        "aria-invalid": Boolean(error),
+        "aria-describedby": error && `${id}-error`,
+        "data-problem": problem,
+      })}
       {error && (
         <p id={`${id}-error`} className="text-[13px] text-raspberry">
           {error}

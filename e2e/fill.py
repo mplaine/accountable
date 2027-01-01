@@ -37,7 +37,13 @@ def records(one_column: bool) -> dict[str, list[dict]]:
         )
     return {
         "organizations": [
-            {"id": number, "name": f"Organization {number:04}", "website": f"https://{number}.example.com", "industry": "Retail"} for number in numbers
+            {
+                "id": number,
+                "name": f"Organization {number:04}",
+                "website": f"https://{number}.example.com",
+                "industry": "Retail",
+            }
+            for number in numbers
         ],
         "contacts": [
             {
@@ -60,13 +66,22 @@ def records(one_column: bool) -> dict[str, list[dict]]:
                 "deal_id": number % COUNT + 1,
                 "description": f"Activity {number:04}",
                 "happened_at": now - timedelta(hours=number),
-                "follow_up_date": today + timedelta(days=number % 40 - 10) if number % 10 == 0 else None,
+                "follow_up_date": today + timedelta(days=number % 40 - 10)
+                if number % 10 == 0
+                else None,
                 "done": False,
             }
             for number in range(1, 3 * COUNT + 1)
         ],
         "stage_changes": [
-            {"id": number, "deal_id": number, "from_stage": "New", "to_stage": "Qualified", "changed_at": now - timedelta(hours=number)} for number in numbers
+            {
+                "id": number,
+                "deal_id": number,
+                "from_stage": "New",
+                "to_stage": "Qualified",
+                "changed_at": now - timedelta(hours=number),
+            }
+            for number in numbers
         ],
     }
 

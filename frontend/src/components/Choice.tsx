@@ -1,4 +1,10 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type Props<T extends string> = {
   id: string;
@@ -13,7 +19,11 @@ type Props<T extends string> = {
 export function Choice<T extends string>({ id, options, value, onChange, ...control }: Props<T>) {
   return (
     <Select value={value} onValueChange={(next) => onChange(next as T)}>
-      <SelectTrigger id={id} aria-invalid={control["aria-invalid"]} aria-describedby={control["aria-describedby"]}>
+      <SelectTrigger
+        id={id}
+        aria-invalid={control["aria-invalid"]}
+        aria-describedby={control["aria-describedby"]}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

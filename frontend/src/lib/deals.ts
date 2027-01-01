@@ -14,7 +14,8 @@ export const stageOf = (name: Stage) => STAGES.find((stage) => stage.name === na
 export const isClosed = (stage: Stage) => stage === "Won" || stage === "Lost";
 
 /** The one close date that a screen shows: the closed date of a closed deal, or the expected date. */
-export const closeDate = (deal: Deal) => (isClosed(deal.stage) ? deal.closed_date : deal.expected_close_date);
+export const closeDate = (deal: Deal) =>
+  isClosed(deal.stage) ? deal.closed_date : deal.expected_close_date;
 
 export const isLate = (deal: Deal, today: string) =>
   !isClosed(deal.stage) && deal.expected_close_date !== null && deal.expected_close_date < today;
@@ -31,19 +32,32 @@ export function figures(deals: Deal[]) {
 }
 
 export const cardsIn = (deals: Deal[], stage: Stage) =>
-  deals.filter((deal) => deal.stage === stage).sort((a, b) => a.position - b.position || a.id - b.id);
+  deals
+    .filter((deal) => deal.stage === stage)
+    .sort((a, b) => a.position - b.position || a.id - b.id);
 
 /**
  * The deals after a card lands above another card, or at the end of the column.
  * This is the only copy in the frontend of the rules in `change_stage`.
  */
-export function moveCard(deals: Deal[], id: number, stage: Stage, above: number | null, today: string): Deal[] {
+export function moveCard(
+  deals: Deal[],
+  id: number,
+  stage: Stage,
+  above: number | null,
+  today: string,
+): Deal[] {
   const deal = deals.find((one) => one.id === id);
   if (!deal) return deals;
   const moved =
     deal.stage === stage
       ? deal
-      : { ...deal, stage, probability: stageOf(stage).usual, closed_date: isClosed(stage) ? today : null };
+      : {
+          ...deal,
+          stage,
+          probability: stageOf(stage).usual,
+          closed_date: isClosed(stage) ? today : null,
+        };
   const column = cardsIn(deals, stage).filter((card) => card.id !== id);
   const place = column.findIndex((card) => card.id === above);
   column.splice(place < 0 ? column.length : place, 0, moved);

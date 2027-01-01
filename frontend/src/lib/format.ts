@@ -1,4 +1,8 @@
-const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
 const shortDollars = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -17,18 +21,26 @@ export const day = (date: string) =>
   noon(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 /** The short name of a month such as 2027-01. */
-export const month = (key: string) => noon(`${key}-15`).toLocaleDateString("en-US", { month: "short" });
+export const month = (key: string) =>
+  noon(`${key}-15`).toLocaleDateString("en-US", { month: "short" });
 
 /** A UTC time as a local date and time. */
 export const clock = (time: string) =>
   new Date(time)
-    .toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })
+    .toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    })
     .replace(/\s/g, " ");
 
 const two = (number: number) => String(number).padStart(2, "0");
 
 /** The local date of the computer, as 2027-01-05. */
-export const today = (now = new Date()) => `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+export const today = (now = new Date()) =>
+  `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 
 /** A UTC time as the value of a date and time field. */
 export function localInput(time: string) {

@@ -1,10 +1,21 @@
 """The routes for activities, and the entries of every timeline."""
 
 from fastapi import APIRouter
-from sqlalchemy import ColumnElement, Connection, Select, Table, delete, func, insert, literal, or_, select, update
+from sqlalchemy import (
+    ColumnElement,
+    Connection,
+    Select,
+    Table,
+    delete,
+    func,
+    literal,
+    or_,
+    select,
+    update,
+)
 
 from backend import db
-from backend.records import Id, one_or_404, require
+from backend.records import Id, add_record, one_or_404, require
 from backend.schemas import ActivityChange, NewActivity
 
 router = APIRouter(prefix="/activities")
@@ -41,23 +52,44 @@ def with_owner(table: Table, kind: str, at: ColumnElement, *fields: ColumnElemen
 
 
 def activity_query() -> Select:
-    fields = (activities.c.type, activities.c.description, activities.c.follow_up_date, activities.c.done)
+    fields = (
+        activities.c.type,
+        activities.c.description,
+        activities.c.follow_up_date,
+        activities.c.done,
+    )
     return with_owner(activities, "activity", activities.c.happened_at, *fields)
 
 
-def entries(connection: Connection, deal_id: int | None = None, contact_id: int | None = None, limit: int | None = None) -> list[dict]:
+def entries(
+    connection: Connection,
+    deal_id: int | None = None,
+    contact_id: int | None = None,
+    limit: int | None = None,
+) -> list[dict]:
     """Return activities and stage entries, the newest first. With no owner, return those of every record."""
-    logged = activity_query().order_by(activities.c.happened_at.desc(), activities.c.id.desc()).limit(limit)
+    logged = (
+        activity_query()
+        .order_by(activities.c.happened_at.desc(), activities.c.id.desc())
+        .limit(limit)
+    )
     moved = (
-        with_owner(changes, "stage_change", changes.c.changed_at, changes.c.from_stage, changes.c.to_stage)
+        with_owner(
+            changes, "stage_change", changes.c.changed_at, changes.c.from_stage, changes.c.to_stage
+        )
         .order_by(changes.c.changed_at.desc(), changes.c.id.desc())
         .limit(limit)
     )
     if deal_id is not None:
-        logged, moved = logged.where(activities.c.deal_id == deal_id), moved.where(changes.c.deal_id == deal_id)
+        logged, moved = (
+            logged.where(activities.c.deal_id == deal_id),
+            moved.where(changes.c.deal_id == deal_id),
+        )
     if contact_id is not None:
         theirs = select(deals.c.id).where(deals.c.contact_id == contact_id)
-        logged = logged.where(or_(activities.c.contact_id == contact_id, activities.c.deal_id.in_(theirs)))
+        logged = logged.where(
+            or_(activities.c.contact_id == contact_id, activities.c.deal_id.in_(theirs))
+        )
         moved = moved.where(changes.c.deal_id.in_(theirs))
     rows = [dict(row) for query in (moved, logged) for row in connection.execute(query).mappings()]
     return sorted(rows, key=lambda row: row["at"], reverse=True)[:limit]
@@ -71,11 +103,10 @@ def read(connection: Connection, number: int) -> dict:
 def add(fields: NewActivity) -> dict:
     with db.transaction() as connection:
         sent = {"happened_at": db.now(), "done": False} | fields.sent()
-        for field, table in (("contact_id", contacts), ("deal_id", deals)):
-            if sent.get(field) is not None:
-                require(connection, table, sent[field])
-        number = connection.execute(insert(activities).values(sent)).inserted_primary_key.id
-        return read(connection, number)
+        for table, owner in ((contacts, fields.contact_id), (deals, fields.deal_id)):
+            if owner is not None:
+                require(connection, table, owner)
+        return read(connection, add_record(connection, activities, sent))
 
 
 @router.patch("/{number}")

@@ -2,6 +2,8 @@
 
 import re
 from datetime import UTC, date, datetime, time, timedelta
+from itertools import pairwise
+from typing import NamedTuple
 
 from backend.rules import STAGES
 
@@ -136,11 +138,29 @@ LOST = [
 FOLLOW_UPS = [
     ("Email", "Send the revised clinic move quote", "Clinic move", "Harbor Dental", -6),
     ("Call", "Call about the server delivery date", "Server replacement", "Cobalt Engineering", -3),
-    ("Call", "Ask whether the backup quote is approved", "Backup service", "Hollis Print Works", -2),
+    (
+        "Call",
+        "Ask whether the backup quote is approved",
+        "Backup service",
+        "Hollis Print Works",
+        -2,
+    ),
     ("Email", "Email the references", "Jonah Reyes", "Larkspur School", -1),
-    ("Call", "Call to agree the renewal price", "Support contract renewal", "Saffron Kitchen Co", 0),
+    (
+        "Call",
+        "Call to agree the renewal price",
+        "Support contract renewal",
+        "Saffron Kitchen Co",
+        0,
+    ),
     ("Note", "Confirm the time of the site visit", "Three-site network", "Pinecrest Builders", 0),
-    ("Email", "Send the contract to Priya Shah", "Annual support contract", "Marlow & Finch Law", 1),
+    (
+        "Email",
+        "Send the contract to Priya Shah",
+        "Annual support contract",
+        "Marlow & Finch Law",
+        1,
+    ),
     ("Note", "Check the till count", "Shop tills and network", "Oakhill Garden Center", 4),
     ("Call", "Call about the tablet trial", "Fleet tablets", "Kestrel Logistics", 6),
     ("Email", "Share two training dates", "Staff training", "Brightwater Pools", 12),
@@ -179,120 +199,282 @@ GENERAL = [
 ]
 
 PATH = ["New", "Qualified", "Proposal", "Negotiation", "Won"]
-TIMES = [time(9, 40), time(16, 20), time(11, 5), time(14, 0), time(10, 15), time(15, 30), time(8, 55), time(13, 45)]
+TIMES = [
+    time(9, 40),
+    time(16, 20),
+    time(11, 5),
+    time(14, 0),
+    time(10, 15),
+    time(15, 30),
+    time(8, 55),
+    time(13, 45),
+]
+
+
+class Plan(NamedTuple):
+    """A deal before it gets its id, its main contact and its history."""
+
+    stage: str
+    name: str
+    organization: str
+    value: int
+    expected: date
+    closed: date | None
+    probability: int
+    path: list[str]
 
 
 def build(today: date) -> dict[str, list[dict]]:
     """Return the rows of each table. The ids count from 1, and the links use them."""
+    plans = [*open_plans(today), *closed_plans(today)]
+    activities = [*past_activities(plans, today), *open_follow_ups(plans, today)]
+    return {
+        "organizations": organization_rows(),
+        "contacts": contact_rows(plans),
+        "deals": deal_rows(plans),
+        "activities": [{"id": number + 1, **row} for number, row in enumerate(activities)],
+        "stage_changes": stage_change_rows(plans, today),
+    }
 
-    def at(day: date, number: int) -> datetime:
-        # Something from today gets the first moment of the day, so it is never in the future.
-        clock = time() if day >= today else TIMES[number % len(TIMES)]
-        return datetime.combine(min(day, today), clock).astimezone(UTC)
 
-    def closed_on(months: int, number: int) -> date:
-        first = today.replace(day=1)
-        if months == 0:
-            return max(first, today - timedelta(days=number))
-        index = first.year * 12 + first.month - 1 - months
-        return date(index // 12, index % 12 + 1, number)
+def open_plans(today: date) -> list[Plan]:
+    return [
+        Plan(
+            stage=stage,
+            name=name,
+            organization=organization,
+            value=value,
+            expected=today + timedelta(days=days),
+            closed=None,
+            probability=by_hand[0] if by_hand else STAGES[stage],
+            path=path_to(stage),
+        )
+        for stage, rows in OPEN.items()
+        for name, organization, value, days, *by_hand in rows
+    ]
 
-    plans = []  # the stage, the name, the organization, the value, the expected and closed dates, the probability, the path
-    for stage, rows in OPEN.items():
-        for name, organization, value, days, *by_hand in rows:
-            path = PATH[: PATH.index(stage) + 1]
-            plans.append((stage, name, organization, value, today + timedelta(days=days), None, [*by_hand, STAGES[stage]][0], path))
+
+def closed_plans(today: date) -> list[Plan]:
+    plans = []
     for stage, rows in (("Won", WON), ("Lost", LOST)):
         for number, (name, organization, value, months, day, *last) in enumerate(rows):
-            closed = closed_on(months, day)
-            path = [*PATH[: PATH.index(last[0]) + 1], "Lost"] if last else PATH
-            plans.append((stage, name, organization, value, closed + timedelta(days=number * 7 % 15 - 5), closed, STAGES[stage], path))
+            closed = closed_on(today, months, day)
+            plans.append(
+                Plan(
+                    stage=stage,
+                    name=name,
+                    organization=organization,
+                    value=value,
+                    expected=closed + timedelta(days=number * 7 % 15 - 5),
+                    closed=closed,
+                    probability=STAGES[stage],
+                    path=[*path_to(last[0]), "Lost"] if last else PATH,
+                )
+            )
+    return plans
 
-    deals, changes, activities = [], [], []
-    customers, qualified = set(), set()
+
+def path_to(stage: str) -> list[str]:
+    return PATH[: PATH.index(stage) + 1]
+
+
+def closed_on(today: date, months: int, number: int) -> date:
+    """Turn the last two numbers of a row in WON or LOST into a date."""
+    first = today.replace(day=1)
+    if months == 0:
+        return max(first, today - timedelta(days=number))
+    index = first.year * 12 + first.month - 1 - months
+    return date(index // 12, index % 12 + 1, number)
+
+
+def moment(today: date, day: date, number: int) -> datetime:
+    # Something from today gets the first moment of the day, so it is never in the future.
+    clock = time() if day >= today else TIMES[number % len(TIMES)]
+    return datetime.combine(min(day, today), clock).astimezone(UTC)
+
+
+def main_contact(number: int, plan: Plan) -> int:
+    # Each organization has at least two contacts. The first one makes the larger decisions.
+    first = PLACE[plan.organization] + 1
+    if plan.stage in ("Won", "Negotiation", "Lost") or number % 2:
+        return first
+    return first + len(ORGANIZATIONS)
+
+
+def deal_rows(plans: list[Plan]) -> list[dict]:
+    rows = []
     positions = dict.fromkeys(STAGES, 0)
-    for number, (stage, name, organization, value, expected, closed, probability, path) in enumerate(plans):
-        deal_id = number + 1
-        place = PLACE[organization]
-        # Each organization has at least two contacts. The first one makes the larger decisions.
-        contact_id = place + 1 if stage in ("Won", "Negotiation", "Lost") or number % 2 else place + 1 + len(ORGANIZATIONS)
-        if stage == "Won":
-            customers.add(contact_id)
-        elif closed is None and stage != "New":
-            qualified.add(contact_id)
-        deals.append(
+    for number, plan in enumerate(plans):
+        rows.append(
             {
-                "id": deal_id,
-                "name": name,
-                "organization_id": place + 1,
-                "contact_id": contact_id,
-                "stage": stage,
-                "value": value,
-                "probability": probability,
-                "expected_close_date": expected,
-                "closed_date": closed,
-                "position": positions[stage],
+                "id": number + 1,
+                "name": plan.name,
+                "organization_id": PLACE[plan.organization] + 1,
+                "contact_id": main_contact(number, plan),
+                "stage": plan.stage,
+                "value": plan.value,
+                "probability": plan.probability,
+                "expected_close_date": plan.expected,
+                "closed_date": plan.closed,
+                "position": positions[plan.stage],
             }
         )
-        positions[stage] += 1
+        positions[plan.stage] += 1
+    return rows
 
-        # The moves go backward from the last one.
-        moved = closed or today - timedelta(days=1 + number * 5 % 16)
-        steps = []
-        for before, after in reversed(list(zip(path, path[1:]))):
-            steps.append((moved, before, after))
-            moved -= timedelta(days=6 + (number + len(steps)) * 5 % 11)
-        for step, (day, before, after) in enumerate(reversed(steps)):
-            changes.append({"id": len(changes) + 1, "deal_id": deal_id, "from_stage": before, "to_stage": after, "changed_at": at(day, number + step)})
 
-        last = closed - timedelta(days=1) if closed else today - timedelta(days=1)
-        for turn, (texts, share) in enumerate(((EARLY, 0), (LATER, 3))):
-            day = moved + (last - moved) * share // 4
-            activities.append((texts[number % len(texts)], None, deal_id, day, number + turn + 3))
+def history(number: int, plan: Plan, today: date) -> tuple[date, list[tuple[date, str, str]]]:
+    """Return the day when the deal starts, and then the day and the two stages of each change."""
+    day = plan.closed or today - timedelta(days=1 + number * 5 % 16)
+    changes = []
+    # The days go backward from the last change.
+    for before, after in reversed(list(pairwise(plan.path))):
+        changes.append((day, before, after))
+        day -= timedelta(days=6 + (number + len(changes)) * 5 % 11)
+    return day, changes[::-1]
 
-    for number in range(39):
-        day = today - timedelta(days=3 + number * 13 % 170)
-        activities.append((GENERAL[number % len(GENERAL)], number * 7 % len(CONTACTS) + 1, None, day, number))
 
+def stage_change_rows(plans: list[Plan], today: date) -> list[dict]:
     rows = []
-    for number, ((kind, text), contact_id, deal_id, day, clock) in enumerate(activities):
-        follow_up = day + timedelta(days=5) if number % 4 == 0 and day + timedelta(days=5) < today else None
-        rows.append((kind, text, contact_id, deal_id, at(day, clock), follow_up, follow_up is not None))
+    for number, plan in enumerate(plans):
+        _, changes = history(number, plan, today)
+        for step, (day, before, after) in enumerate(changes):
+            rows.append(
+                {
+                    "id": len(rows) + 1,
+                    "deal_id": number + 1,
+                    "from_stage": before,
+                    "to_stage": after,
+                    "changed_at": moment(today, day, number + step),
+                }
+            )
+    return rows
+
+
+def activity_row(
+    text: tuple[str, str],
+    contact_id: int | None,
+    deal_id: int | None,
+    happened_at: datetime,
+    follow_up: date | None,
+    done: bool,
+) -> dict:
+    kind, description = text
+    return {
+        "type": kind,
+        "description": description,
+        "contact_id": contact_id,
+        "deal_id": deal_id,
+        "happened_at": happened_at,
+        "follow_up_date": follow_up,
+        "done": done,
+    }
+
+
+def past_activities(plans: list[Plan], today: date) -> list[dict]:
+    """Return the activities of the deals, and then those of the contacts."""
+    rows = []
+    logged = [*deal_activities(plans, today), *contact_activities(today)]
+    for number, (text, contact_id, deal_id, day, clock) in enumerate(logged):
+        follow_up = day + timedelta(days=5)
+        # An open follow-up comes only from FOLLOW_UPS, so these are in the past and done.
+        done = number % 4 == 0 and follow_up < today
+        happened_at = moment(today, day, clock)
+        rows.append(
+            activity_row(text, contact_id, deal_id, happened_at, follow_up if done else None, done)
+        )
+    return rows
+
+
+def deal_activities(plans: list[Plan], today: date) -> list[tuple]:
+    """Return an early and a later activity for each deal: the text, the owner, the day and the clock."""
+    logged = []
+    for number, plan in enumerate(plans):
+        start, _ = history(number, plan, today)
+        last = (plan.closed or today) - timedelta(days=1)
+        for turn, (texts, share) in enumerate(((EARLY, 0), (LATER, 3))):
+            day = start + (last - start) * share // 4
+            logged.append((texts[number % len(texts)], None, number + 1, day, number + turn + 3))
+    return logged
+
+
+def contact_activities(today: date) -> list[tuple]:
+    """Return activities that belong to no deal, in the same form as those of the deals."""
+    return [
+        (
+            GENERAL[number % len(GENERAL)],
+            number * 7 % len(CONTACTS) + 1,
+            None,
+            today - timedelta(days=3 + number * 13 % 170),
+            number,
+        )
+        for number in range(39)
+    ]
+
+
+def open_follow_ups(plans: list[Plan], today: date) -> list[dict]:
+    people = [name for name, _ in CONTACTS]
+    open_deals = {
+        (plan.name, plan.organization): number + 1
+        for number, plan in enumerate(plans)
+        if plan.closed is None
+    }
+    rows = []
     for number, (kind, text, owner, organization, days) in enumerate(FOLLOW_UPS):
-        deal_id = next((deal["id"] for deal in deals if deal["name"] == owner and deal["organization_id"] == PLACE[organization] + 1 and not deal["closed_date"]), None)
-        contact_id = None if deal_id else [name for name, _ in CONTACTS].index(owner) + 1
+        deal_id = open_deals.get((owner, organization))
+        contact_id = None if deal_id else people.index(owner) + 1
         follow_up = today + timedelta(days=days)
         day = min(follow_up - timedelta(days=5), today - timedelta(days=1 + number % 4))
-        rows.append((kind, text, contact_id, deal_id, at(day, number), follow_up, False))
-    fields = ("type", "description", "contact_id", "deal_id", "happened_at", "follow_up_date", "done")
+        happened_at = moment(today, day, number)
+        rows.append(activity_row((kind, text), contact_id, deal_id, happened_at, follow_up, False))
+    return rows
 
-    def address(organization: int | None) -> str:
-        name = ORGANIZATIONS[organization][0] if organization is not None else "mail"
-        return re.sub(r"[^a-z]+", "-", name.lower()) + ".example.com"
 
-    people = []
+def contact_rows(plans: list[Plan]) -> list[dict]:
+    rows = []
+    statuses = contact_statuses(plans)
     for number, (name, job_title) in enumerate(CONTACTS):
         # The last two contacts belong to no organization.
         place = number % len(ORGANIZATIONS) if number < len(CONTACTS) - 2 else None
-        people.append(
+        host = "mail.example.com" if place is None else web_host(place)
+        rows.append(
             {
                 "id": number + 1,
                 "name": name,
-                "email": f"{name.lower().replace(' ', '.')}@{address(place)}",
+                "email": f"{name.lower().replace(' ', '.')}@{host}",
                 "phone": f"(303) 555-{100 + number:04}",
                 "job_title": job_title,
                 "organization_id": None if place is None else place + 1,
-                "status": "Customer" if number + 1 in customers else "Qualified" if number + 1 in qualified else "Lead",
+                "status": statuses.get(number + 1, "Lead"),
             }
         )
+    return rows
 
-    return {
-        "organizations": [
-            {"id": number + 1, "name": name, "website": f"https://{address(number)}", "industry": industry, "notes": notes}
-            for number, (name, industry, notes) in enumerate(ORGANIZATIONS)
-        ],
-        "contacts": people,
-        "deals": deals,
-        "activities": [{"id": number + 1, **dict(zip(fields, row))} for number, row in enumerate(rows)],
-        "stage_changes": changes,
-    }
+
+def contact_statuses(plans: list[Plan]) -> dict[int, str]:
+    """Return the status of each contact whose deals take them further than Lead."""
+    qualified, customers = {}, {}
+    for number, plan in enumerate(plans):
+        if plan.stage == "Won":
+            customers[main_contact(number, plan)] = "Customer"
+        elif plan.closed is None and plan.stage != "New":
+            qualified[main_contact(number, plan)] = "Qualified"
+    return qualified | customers
+
+
+def organization_rows() -> list[dict]:
+    return [
+        {
+            "id": number + 1,
+            "name": name,
+            "website": f"https://{web_host(number)}",
+            "industry": industry,
+            "notes": notes,
+        }
+        for number, (name, industry, notes) in enumerate(ORGANIZATIONS)
+    ]
+
+
+def web_host(place: int) -> str:
+    name, _, _ = ORGANIZATIONS[place]
+    return re.sub(r"[^a-z]+", "-", name.lower()) + ".example.com"

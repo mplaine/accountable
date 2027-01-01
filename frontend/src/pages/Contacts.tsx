@@ -9,18 +9,41 @@ import { ContactForm } from "./forms/ContactForm";
 import { ListPage } from "./ListPage";
 
 const columns: Column<Contact>[] = [
-  { id: "name", header: "Name", value: (row) => row.name, text: true, cell: (row) => <RecordLink to={`/contacts/${row.id}`}>{row.name}</RecordLink> },
-  { id: "status", header: "Status", value: (row) => row.status, text: true, order: STATUSES, width: "w-28", cell: (row) => <StatusBadge status={row.status} /> },
+  {
+    id: "name",
+    header: "Name",
+    value: (row) => row.name,
+    text: true,
+    cell: (row) => <RecordLink to={`/contacts/${row.id}`}>{row.name}</RecordLink>,
+  },
+  {
+    id: "status",
+    header: "Status",
+    value: (row) => row.status,
+    text: true,
+    order: STATUSES,
+    width: "w-28",
+    cell: (row) => <StatusBadge status={row.status} />,
+  },
   {
     id: "organization",
     header: "Organization",
     value: (row) => row.organization_name,
     text: true,
-    cell: (row) => <OtherLink to={`/organizations/${row.organization_id}`}>{row.organization_name}</OtherLink>,
+    cell: (row) => (
+      <OtherLink to={`/organizations/${row.organization_id}`}>{row.organization_name}</OtherLink>
+    ),
   },
   { id: "job_title", header: "Job title", value: (row) => row.job_title, text: true },
   { id: "email", header: "Email", value: (row) => row.email, text: true, width: "w-[22%]" },
-  { id: "phone", header: "Phone", value: (row) => row.phone, text: true, width: "w-36", mono: true },
+  {
+    id: "phone",
+    header: "Phone",
+    value: (row) => row.phone,
+    text: true,
+    width: "w-36",
+    mono: true,
+  },
 ];
 
 const order = { id: "name", desc: false };
@@ -28,7 +51,8 @@ const order = { id: "name", desc: false };
 export function Contacts() {
   const query = useQuery({ queryKey: ["contacts"], queryFn: api.contacts });
   const [status, setStatus] = useState<Status | null>(null);
-  const count = (wanted: Status | null) => query.data?.filter((contact) => !wanted || contact.status === wanted).length;
+  const count = (wanted: Status | null) =>
+    query.data?.filter((contact) => !wanted || contact.status === wanted).length;
   return (
     <ListPage
       title="Contacts"

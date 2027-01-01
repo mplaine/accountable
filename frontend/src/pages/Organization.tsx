@@ -23,12 +23,20 @@ export function Organization({ id }: { id: number }) {
     <Loaded query={query} list="organizations">
       {(organization) => (
         <>
-          <RecordHeader list="Organizations" name={organization.name} onEdit={() => setDialog("edit")} onDelete={() => setDialog("delete")} />
+          <RecordHeader
+            list="Organizations"
+            name={organization.name}
+            onEdit={() => setDialog("edit")}
+            onDelete={() => setDialog("delete")}
+          />
           <div className="grid grid-cols-[minmax(0,4fr)_minmax(0,8fr)] items-start gap-4">
             <Panel title="Details">
               <Details
                 items={[
-                  ["Website", organization.website && <WebsiteLink address={organization.website} />],
+                  [
+                    "Website",
+                    organization.website && <WebsiteLink address={organization.website} />,
+                  ],
                   ["Industry", organization.industry],
                   ["Notes", organization.notes],
                 ]}
@@ -39,16 +47,25 @@ export function Organization({ id }: { id: number }) {
                 <Loaded query={contacts}>
                   {(all) => {
                     const theirs = all.filter((contact) => contact.organization_id === id);
-                    if (theirs.length === 0) return <p className="text-quiet">No contacts at this organization.</p>;
+                    if (theirs.length === 0)
+                      return <p className="text-quiet">No contacts at this organization.</p>;
                     return (
                       <ul className="grid gap-3">
                         {theirs.map((contact) => (
-                          <li key={contact.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+                          <li
+                            key={contact.id}
+                            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4"
+                          >
                             <div className="min-w-0">
-                              <Link to={`/contacts/${contact.id}`} className="line-clamp-2 font-semibold wrap-anywhere hover:underline">
+                              <Link
+                                to={`/contacts/${contact.id}`}
+                                className="line-clamp-2 font-semibold wrap-anywhere hover:underline"
+                              >
                                 {contact.name}
                               </Link>
-                              <p className="line-clamp-2 text-[13px] wrap-anywhere text-quiet">{contact.job_title}</p>
+                              <p className="line-clamp-2 text-[13px] wrap-anywhere text-quiet">
+                                {contact.job_title}
+                              </p>
                             </div>
                             <StatusBadge status={contact.status} />
                           </li>
@@ -60,14 +77,25 @@ export function Organization({ id }: { id: number }) {
               </Panel>
               <Panel title="Deals">
                 <Loaded query={deals}>
-                  {(all) => <DealList deals={all.filter((deal) => deal.organization_id === id)} none="No deals with this organization." />}
+                  {(all) => (
+                    <DealList
+                      deals={all.filter((deal) => deal.organization_id === id)}
+                      none="No deals with this organization."
+                    />
+                  )}
                 </Loaded>
               </Panel>
             </div>
           </div>
           {dialog === "edit" && <OrganizationForm record={organization} onClose={close} />}
           {dialog === "delete" && (
-            <DeleteDialog kind="organizations" id={id} ask={async () => deleteOrganization(await api.organization(id))} onClose={close} onDeleted={() => navigate("/organizations")} />
+            <DeleteDialog
+              kind="organizations"
+              id={id}
+              ask={async () => deleteOrganization(await api.organization(id))}
+              onClose={close}
+              onDeleted={() => navigate("/organizations")}
+            />
           )}
         </>
       )}

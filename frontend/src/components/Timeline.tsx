@@ -16,7 +16,10 @@ type Props = { kind: "contacts" | "deals"; id: number };
 
 /** The timeline of a contact or a deal, with the newest entry first. */
 export function Timeline({ kind, id }: Props) {
-  const query = useQuery({ queryKey: [kind, id, "timeline"], queryFn: () => api.timeline(kind, id) });
+  const query = useQuery({
+    queryKey: [kind, id, "timeline"],
+    queryFn: () => api.timeline(kind, id),
+  });
   const [form, setForm] = useState<Activity | "new" | null>(null);
   const [leaving, setLeaving] = useState<Activity | null>(null);
   const log = (
@@ -38,10 +41,15 @@ export function Timeline({ kind, id }: Props) {
           ) : (
             <ul>
               {entries.map((entry) => (
-                <li key={`${entry.kind}-${entry.id}`} className="grid grid-cols-[34px_minmax(0,1fr)_auto] gap-3 py-3">
+                <li
+                  key={`${entry.kind}-${entry.id}`}
+                  className="grid grid-cols-[34px_minmax(0,1fr)_auto] gap-3 py-3"
+                >
                   <EntryIcon entry={entry} />
                   <div className="min-w-0 pt-1">
-                    <p className="font-medium wrap-anywhere whitespace-pre-line">{entryText(entry)}</p>
+                    <p className="font-medium wrap-anywhere whitespace-pre-line">
+                      {entryText(entry)}
+                    </p>
                     <p className="text-[13px] text-quiet">
                       <time dateTime={entry.at} className="mono">
                         {clock(entry.at)}
@@ -50,20 +58,35 @@ export function Timeline({ kind, id }: Props) {
                       {kind === "contacts" && entry.deal_id && (
                         <>
                           {" "}
-                          <Link to={`/deals/${entry.deal_id}`} className="link ml-1.5 wrap-anywhere underline">
+                          <Link
+                            to={`/deals/${entry.deal_id}`}
+                            className="link ml-1.5 wrap-anywhere underline"
+                          >
                             {entry.deal_name}
                           </Link>
                         </>
                       )}
                     </p>
-                    {entry.kind === "activity" && entry.follow_up_date && <FollowUp activity={entry} date={entry.follow_up_date} />}
+                    {entry.kind === "activity" && entry.follow_up_date && (
+                      <FollowUp activity={entry} date={entry.follow_up_date} />
+                    )}
                   </div>
                   {entry.kind === "activity" && (
                     <div className="flex">
-                      <Button variant="ghost" size="icon" aria-label={`Edit ${entry.type.toLowerCase()}: ${entry.description}`} onClick={() => setForm(entry)}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Edit ${entry.type.toLowerCase()}: ${entry.description}`}
+                        onClick={() => setForm(entry)}
+                      >
                         <Pencil aria-hidden />
                       </Button>
-                      <Button variant="ghost" size="icon" aria-label={`Delete ${entry.type.toLowerCase()}: ${entry.description}`} onClick={() => setLeaving(entry)}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Delete ${entry.type.toLowerCase()}: ${entry.description}`}
+                        onClick={() => setLeaving(entry)}
+                      >
                         <Trash2 aria-hidden />
                       </Button>
                     </div>
@@ -74,8 +97,21 @@ export function Timeline({ kind, id }: Props) {
           )
         }
       </Loaded>
-      {form && <ActivityForm record={form === "new" ? undefined : form} owner={kind === "contacts" ? { contact_id: id } : { deal_id: id }} onClose={() => setForm(null)} />}
-      {leaving && <DeleteDialog kind="activities" id={leaving.id} ask={async () => deleteActivity(leaving.type)} onClose={() => setLeaving(null)} />}
+      {form && (
+        <ActivityForm
+          record={form === "new" ? undefined : form}
+          owner={kind === "contacts" ? { contact_id: id } : { deal_id: id }}
+          onClose={() => setForm(null)}
+        />
+      )}
+      {leaving && (
+        <DeleteDialog
+          kind="activities"
+          id={leaving.id}
+          ask={async () => deleteActivity(leaving.type)}
+          onClose={() => setLeaving(null)}
+        />
+      )}
     </Panel>
   );
 }

@@ -11,7 +11,10 @@ export function DealList({ deals, none }: { deals: Deal[]; none: string }) {
     <ul className="grid gap-3">
       {deals.map((deal) => (
         <li key={deal.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <Link to={`/deals/${deal.id}`} className="line-clamp-2 min-w-0 font-semibold wrap-anywhere hover:underline">
+          <Link
+            to={`/deals/${deal.id}`}
+            className="line-clamp-2 min-w-0 font-semibold wrap-anywhere hover:underline"
+          >
             {deal.name}
           </Link>
           <span className="flex items-center gap-2">

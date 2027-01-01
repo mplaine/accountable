@@ -2,7 +2,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, ApiError, type Kind } from "@/api";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { DeleteMessage } from "@/lib/messages";
 
 type Props = {
@@ -36,7 +42,10 @@ export function DeleteDialog({ kind, id, ask, onClose, onDeleted }: Props) {
     }
     onDeleted?.();
     // The page of the deleted record can still be on the screen. It must not read that record again.
-    await client.invalidateQueries({ predicate: ({ queryKey: [first, second] }) => first !== "question" && !(first === kind && second === id) });
+    await client.invalidateQueries({
+      predicate: ({ queryKey: [first, second] }) =>
+        first !== "question" && !(first === kind && second === id),
+    });
     onClose();
   }
 

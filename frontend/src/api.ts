@@ -62,7 +62,13 @@ export type Activity = Owner & {
   done: boolean;
 };
 
-export type StageChange = Owner & { kind: "stage_change"; id: number; at: string; from_stage: Stage; to_stage: Stage };
+export type StageChange = Owner & {
+  kind: "stage_change";
+  id: number;
+  at: string;
+  from_stage: Stage;
+  to_stage: Stage;
+};
 
 export type Entry = Activity | StageChange;
 
@@ -118,10 +124,13 @@ export const api = {
   contact: (id: number) => request<Contact & Counts>("GET", `/contacts/${id}`),
   deals: () => request<Deal[]>("GET", "/deals"),
   deal: (id: number) => request<Deal & Omit<Counts, "deal_count">>("GET", `/deals/${id}`),
-  timeline: (kind: "contacts" | "deals", id: number) => request<Entry[]>("GET", `/${kind}/${id}/timeline`),
+  timeline: (kind: "contacts" | "deals", id: number) =>
+    request<Entry[]>("GET", `/${kind}/${id}/timeline`),
   dashboard: () => request<DashboardData>("GET", "/dashboard"),
   add: <T>(kind: Kind, fields: object) => request<T>("POST", `/${kind}`, fields),
-  change: <T>(kind: Kind, id: number, fields: object) => request<T>("PATCH", `/${kind}/${id}`, fields),
+  change: <T>(kind: Kind, id: number, fields: object) =>
+    request<T>("PATCH", `/${kind}/${id}`, fields),
   remove: (kind: Kind, id: number) => request<void>("DELETE", `/${kind}/${id}`),
-  move: (id: number, stage: Stage, above: number | null) => request<SavedDeal>("POST", `/deals/${id}/move`, { stage, above }),
+  move: (id: number, stage: Stage, above: number | null) =>
+    request<SavedDeal>("POST", `/deals/${id}/move`, { stage, above }),
 };

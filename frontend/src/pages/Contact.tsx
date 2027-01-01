@@ -52,7 +52,12 @@ export function Contact({ id }: { id: number }) {
               </Panel>
               <Panel title="Deals">
                 <Loaded query={deals}>
-                  {(all) => <DealList deals={all.filter((deal) => deal.contact_id === id)} none="Not the main contact of any deal." />}
+                  {(all) => (
+                    <DealList
+                      deals={all.filter((deal) => deal.contact_id === id)}
+                      none="Not the main contact of any deal."
+                    />
+                  )}
                 </Loaded>
               </Panel>
             </div>
@@ -60,7 +65,13 @@ export function Contact({ id }: { id: number }) {
           </div>
           {dialog === "edit" && <ContactForm record={contact} onClose={close} />}
           {dialog === "delete" && (
-            <DeleteDialog kind="contacts" id={id} ask={async () => deleteContact(await api.contact(id))} onClose={close} onDeleted={() => navigate("/contacts")} />
+            <DeleteDialog
+              kind="contacts"
+              id={id}
+              ask={async () => deleteContact(await api.contact(id))}
+              onClose={close}
+              onDeleted={() => navigate("/contacts")}
+            />
           )}
         </>
       )}

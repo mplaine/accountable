@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { deleteActivity, deleteContact, deleteDeal, deleteOrganization, sentence } from "./messages";
+import {
+  deleteActivity,
+  deleteContact,
+  deleteDeal,
+  deleteOrganization,
+  sentence,
+} from "./messages";
 
 const text = ({ title, detail }: { title: string; detail: string }) => `${title} ${detail}`.trim();
 
@@ -8,12 +14,18 @@ describe("the delete message of an organization", () => {
     text(deleteOrganization({ name: "Northside Bakery", contact_count, deal_count }));
 
   it("names the records that stay", () => {
-    expect(message(3, 2)).toBe("Delete Northside Bakery? Its 3 contacts and 2 deals stay, with no organization.");
-    expect(message(1, 1)).toBe("Delete Northside Bakery? Its 1 contact and 1 deal stay, with no organization.");
+    expect(message(3, 2)).toBe(
+      "Delete Northside Bakery? Its 3 contacts and 2 deals stay, with no organization.",
+    );
+    expect(message(1, 1)).toBe(
+      "Delete Northside Bakery? Its 1 contact and 1 deal stay, with no organization.",
+    );
   });
 
   it("leaves out a count of zero", () => {
-    expect(message(1, 0)).toBe("Delete Northside Bakery? Its 1 contact stays, with no organization.");
+    expect(message(1, 0)).toBe(
+      "Delete Northside Bakery? Its 1 contact stays, with no organization.",
+    );
     expect(message(0, 2)).toBe("Delete Northside Bakery? Its 2 deals stay, with no organization.");
     expect(message(0, 0)).toBe("Delete Northside Bakery?");
   });
@@ -47,8 +59,12 @@ describe("the delete message of a deal", () => {
     expect(message(4, 1)).toBe(
       "Delete Website rebuild? This also deletes 4 activities, 1 of them with an open follow-up, and its stage history.",
     );
-    expect(message(1, 1)).toBe("Delete Website rebuild? This also deletes 1 activity, with an open follow-up, and its stage history.");
-    expect(message(4, 0)).toBe("Delete Website rebuild? This also deletes 4 activities and its stage history.");
+    expect(message(1, 1)).toBe(
+      "Delete Website rebuild? This also deletes 1 activity, with an open follow-up, and its stage history.",
+    );
+    expect(message(4, 0)).toBe(
+      "Delete Website rebuild? This also deletes 4 activities and its stage history.",
+    );
     expect(message(0, 0)).toBe("Delete Website rebuild? This also deletes its stage history.");
   });
 });

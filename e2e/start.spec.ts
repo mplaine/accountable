@@ -5,11 +5,16 @@ import { API_PORT, WEB_PORT } from "./places";
 
 const sections = ["Dashboard", "Organizations", "Contacts", "Deals", "Pipeline"];
 
-test("the app opens on the dashboard and links to all five sections, with sample data", async ({ page }) => {
+test("the app opens on the dashboard and links to all five sections, with sample data", async ({
+  page,
+}) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Sections" });
   await expect(nav.getByRole("link")).toHaveText(sections);
-  await expect(nav.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await expect(page.getByText("follow-ups are overdue")).toBeVisible();
   await expect(page.getByText("24 open deals")).toBeVisible();
   const samples = ["Amber Valley Farm", "Adrian Stone", "Website rebuild", "Three-site network"];
@@ -29,8 +34,18 @@ test("every empty screen says what to add first", async ({ page, data }) => {
   data.empty();
   await page.reload();
   const screens = [
-    ["/", "No records yet.", "Add an organization first, then a contact and a deal.", "Add organization"],
-    ["/organizations", "No organizations yet.", "Add the first company you do business with.", "Add organization"],
+    [
+      "/",
+      "No records yet.",
+      "Add an organization first, then a contact and a deal.",
+      "Add organization",
+    ],
+    [
+      "/organizations",
+      "No organizations yet.",
+      "Add the first company you do business with.",
+      "Add organization",
+    ],
     ["/contacts", "No contacts yet.", "Add the first person you deal with.", "Add contact"],
     ["/deals", "No deals yet.", "Add your first potential sale.", "Add deal"],
     ["/pipeline", "No deals yet.", "Add a deal in any column.", "Add deal"],
@@ -60,5 +75,6 @@ test("another device cannot open either port", async () => {
     });
   for (const port of [WEB_PORT, API_PORT]) expect(await opens("127.0.0.1", port)).toBe(true);
   for (const address of addresses)
-    for (const port of [WEB_PORT, API_PORT]) expect(await opens(address, port), `${address}:${port}`).toBe(false);
+    for (const port of [WEB_PORT, API_PORT])
+      expect(await opens(address, port), `${address}:${port}`).toBe(false);
 });

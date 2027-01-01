@@ -1,8 +1,8 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, Select, delete, func, insert, select, update
+from sqlalchemy import Connection, Select, delete, func, select, update
 
 from backend import db
-from backend.records import Id, one_or_404, require
+from backend.records import Id, add_record, one_or_404, require
 from backend.schemas import NewOrganization, OrganizationChange
 
 router = APIRouter(prefix="/organizations")
@@ -10,7 +10,10 @@ router = APIRouter(prefix="/organizations")
 
 def query() -> Select:
     counts = [
-        select(func.count()).where(table.c.organization_id == db.organizations.c.id).scalar_subquery().label(name)
+        select(func.count())
+        .where(table.c.organization_id == db.organizations.c.id)
+        .scalar_subquery()
+        .label(name)
         for name, table in (("contact_count", db.contacts), ("deal_count", db.deals))
     ]
     return select(db.organizations, *counts).order_by(db.organizations.c.id)
@@ -29,8 +32,7 @@ def list_all() -> list[dict]:
 @router.post("", status_code=201)
 def add(fields: NewOrganization) -> dict:
     with db.transaction() as connection:
-        number = connection.execute(insert(db.organizations).values(fields.sent())).inserted_primary_key.id
-        return read(connection, number)
+        return read(connection, add_record(connection, db.organizations, fields.sent()))
 
 
 @router.get("/{number}")
@@ -44,7 +46,9 @@ def change(number: Id, fields: OrganizationChange) -> dict:
     with db.transaction() as connection:
         require(connection, db.organizations, number)
         if sent := fields.sent():
-            connection.execute(update(db.organizations).where(db.organizations.c.id == number).values(sent))
+            connection.execute(
+                update(db.organizations).where(db.organizations.c.id == number).values(sent)
+            )
         return read(connection, number)
 
 

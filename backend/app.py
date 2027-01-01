@@ -37,7 +37,9 @@ app.include_router(api)
 
 
 def wrong_fields(fields: dict[str, str]) -> JSONResponse:
-    return JSONResponse({"message": "Nothing was saved. Correct the marked fields.", "fields": fields}, 422)
+    return JSONResponse(
+        {"message": "Nothing was saved. Correct the marked fields.", "fields": fields}, 422
+    )
 
 
 @app.exception_handler(FieldError)
@@ -50,7 +52,14 @@ def validation_error(_: Request, error: RequestValidationError) -> JSONResponse:
     places = [problem["loc"] for problem in error.errors()]
     if any(place[0] == "path" for place in places):
         return JSONResponse({"message": GONE}, 404)
-    return wrong_fields({name: MESSAGES.get(name, "Correct this value.") for _, *names in places for name in names[:1] if isinstance(name, str)})
+    return wrong_fields(
+        {
+            name: MESSAGES.get(name, "Correct this value.")
+            for _, *names in places
+            for name in names[:1]
+            if isinstance(name, str)
+        }
+    )
 
 
 @app.exception_handler(AnyHTTPException)
@@ -60,4 +69,9 @@ def http_error(_: Request, error: AnyHTTPException) -> JSONResponse:
 
 @app.exception_handler(Exception)
 def any_error(_: Request, __: Exception) -> JSONResponse:
-    return JSONResponse({"message": "Accountable could not do this. Nothing changed. Try again. If it fails again, restart Accountable."}, 500)
+    return JSONResponse(
+        {
+            "message": "Accountable could not do this. Nothing changed. Try again. If it fails again, restart Accountable."
+        },
+        500,
+    )
