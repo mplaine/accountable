@@ -48,7 +48,7 @@ Set `ACCOUNTABLE_DB` to the path of a file if you want another database.
 ## Limits
 
 - Accountable serves one person on one computer. It has no sign-in, and other devices cannot open it.
-- We tested it only on a Mac with Google Chrome. Nobody has tested Windows or Linux yet.
+- We tested it on a Mac with Google Chrome. On Linux, only the automated tests have run, also with Google Chrome. Nobody has tested Windows yet.
 - The smallest window is 1280 by 720 px.
 - A name or another short text has at most 200 characters. Notes and descriptions have at most 5,000. The limit of a website includes its `https://`.
 - The value of a deal is a whole number of dollars, and at most $999,999,999.
