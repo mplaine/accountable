@@ -56,17 +56,17 @@ function Column({ name, color, ink, cards, today, onAdd }: ColumnProps) {
   );
   return (
     <section aria-label={name} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[14px] bg-lane">
-      <header className="px-3.5 pt-2.5 pb-3" style={{ background: color, color: ink }}>
+      <header className="px-3.5 pt-[11px] pb-3" style={{ background: color, color: ink }}>
         <h2 className="flex justify-between text-[15px]">
           {name} <span className="mono">{count}</span>
         </h2>
         {/* A total of a billion dollars or more gets smaller digits, so it fits in the column. */}
-        <div className={cn("mono text-[19px] leading-normal font-semibold tracking-tighter", value > 999_999_999 && "text-[14px] leading-[28.5px]")}>{money(value)}</div>
-        <div className="flex flex-wrap gap-x-1.5 text-[12.5px]">
+        <div className={cn("mono text-[19px] leading-normal font-semibold tracking-[-0.04em]", value > 999_999_999 && "text-[14px] leading-[28.5px]")}>{money(value)}</div>
+        <small className="text-[12.5px]">
           Expected <span className="mono">{money(expected)}</span>
-        </div>
+        </small>
       </header>
-      <Button variant="ghost" size="sm" className="mx-1.5 my-1.5 hover:bg-white" onClick={() => onAdd(name)} aria-label={`Add deal in ${name}`}>
+      <Button variant="ghost" size="text" className="m-1.5 gap-1.5 p-[7px] hover:bg-white" onClick={() => onAdd(name)} aria-label={`Add deal in ${name}`}>
         <Plus aria-hidden /> Add deal
       </Button>
       <Droppable droppableId={name} mode="virtual" renderClone={clone}>
@@ -132,10 +132,10 @@ const Card = memo(function Card({ deal, today, provided, dragging }: CardProps) 
         </Link>
         <p className="mt-0.5 flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 text-[12.5px] text-quiet">
           <span className="line-clamp-2 wrap-anywhere">{deal.organization_name}</span>
-          {late && <Late />}
+          {late && <Late className="px-[7px] leading-[17px]" />}
         </p>
-        <p className="mono mt-1.5 flex flex-wrap items-center justify-between gap-x-1 text-xs tracking-[-0.04em]">
-          <strong className="text-[13px] font-semibold min-[1400px]:text-sm">{money(deal.value)}</strong>
+        <p className="mono mt-[7px] flex flex-wrap items-center justify-between gap-x-1 text-[12px] tracking-[-0.04em]">
+          <strong className="text-[13px] font-semibold min-[1400px]:text-[14px]">{money(deal.value)}</strong>
           <span className={late ? "font-semibold text-raspberry" : "text-quiet"}>{date && day(date)}</span>
         </p>
       </div>

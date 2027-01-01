@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 
 /** The heading of a table or of the pipeline. */
-export const PageTitle = ({ children }: { children: string }) => <h1 className="text-3xl leading-tight">{children}</h1>;
+export const PageTitle = ({ children }: { children: string }) => <h1 className="text-3xl leading-[1.1]">{children}</h1>;
 
 type HeaderProps = { list: string; name: string; badges?: ReactNode; onEdit: () => void; onDelete: () => void };
 
@@ -36,7 +36,7 @@ export function RecordHeader({ list, name, badges, onEdit, onDelete }: HeaderPro
 export function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section aria-label={title} className="panel min-w-0">
-      <div className="mb-3 flex items-center justify-between gap-4">
+      <div className="mb-4.5 flex items-baseline justify-between gap-4">
         <h2 className="text-[17px]">{title}</h2>
         {action}
       </div>

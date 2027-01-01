@@ -5,6 +5,7 @@ The MVP works, and it covers all ten phases of `docs/plan.md`. The project owner
 - `docs/intent.md` holds the agreed intent, and `docs/spec.md` holds the agreed spec.
 - `docs/plan.md` holds the plan for the build.
 - `docs/mockups/` holds four mockups. The app follows `d-combined.html`.
+- The dashboard and the pipeline match that mockup, except in two places where `docs/spec.md` decides. Links in the dashboard lists are blue with an underline, and the revenue chart shows `$14.2K` and not `$14K`.
 
 ## Set up Accountable
 

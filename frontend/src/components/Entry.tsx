@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftRight, Check, Mail, Phone, StickyNote } from "lucide-react";
+import { ArrowRightLeft, Check, Mail, Phone, StickyNote } from "lucide-react";
 import { toast } from "sonner";
 import { api, type Activity, type Entry } from "@/api";
 
@@ -7,7 +7,7 @@ const icons = { Note: StickyNote, Call: Phone, Email: Mail };
 
 /** The round sign of an entry. Its name helps a person who cannot see it. */
 export function EntryIcon({ entry }: { entry: Entry }) {
-  const Icon = entry.kind === "activity" ? icons[entry.type] : ArrowLeftRight;
+  const Icon = entry.kind === "activity" ? icons[entry.type] : ArrowRightLeft;
   return (
     <span className="grid size-8.5 shrink-0 place-items-center rounded-full bg-page">
       <Icon className="size-4.5" strokeWidth={1.75} aria-hidden />
@@ -41,7 +41,7 @@ export function DoneBox({ activity, onSaved }: { activity: Activity; onSaved?: (
       aria-checked={activity.done}
       aria-label={`Done: ${activity.description}`}
       onClick={change}
-      className="grid size-5.5 shrink-0 place-items-center rounded-[7px] border-[1.5px] border-quiet text-transparent hover:bg-sea-green hover:text-midnight aria-checked:border-sea-green aria-checked:bg-sea-green aria-checked:text-midnight"
+      className="grid size-5.5 shrink-0 place-items-center rounded-[7px] inset-ring-[1.5px] inset-ring-quiet text-transparent hover:bg-sea-green hover:text-midnight aria-checked:inset-ring-sea-green aria-checked:bg-sea-green aria-checked:text-midnight"
     >
       <Check className="size-3.5" strokeWidth={3} aria-hidden />
     </button>

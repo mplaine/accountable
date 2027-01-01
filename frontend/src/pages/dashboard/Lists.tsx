@@ -8,11 +8,13 @@ import { clock, day } from "@/lib/format";
 function Owner({ entry }: { entry: Entry }) {
   const [to, name] = entry.deal_id ? [`/deals/${entry.deal_id}`, entry.deal_name] : [`/contacts/${entry.contact_id}`, entry.contact_name];
   return (
-    <p className="line-clamp-2 text-[13px] wrap-anywhere text-quiet">
-      <Link to={to} className="link underline">
-        {name}
-      </Link>
-      {entry.organization_name && `, ${entry.organization_name}`}
+    <p className="line-clamp-2 wrap-anywhere">
+      <small className="text-[13px] text-quiet">
+        <Link to={to} className="link underline">
+          {name}
+        </Link>
+        {entry.organization_name && `, ${entry.organization_name}`}
+      </small>
     </p>
   );
 }
@@ -24,13 +26,13 @@ export function Recent({ entries }: { entries: Entry[] }) {
   return (
     <ul>
       {entries.map((entry) => (
-        <li key={`${entry.kind}-${entry.id}`} className="grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-3 py-3">
+        <li key={`${entry.kind}-${entry.id}`} className="grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-3 py-[13px]">
           <EntryIcon entry={entry} />
           <div>
             <Text>{entryText(entry)}</Text>
             <Owner entry={entry} />
           </div>
-          <time dateTime={entry.at} className="mono text-[12.5px] text-quiet">
+          <time dateTime={entry.at} className="mono text-[12.5px] tracking-[-0.02em] text-quiet">
             {clock(entry.at)}
           </time>
         </li>
@@ -53,8 +55,8 @@ export function FollowUps({ groups }: { groups: DashboardData["follow_ups"] }) {
 
   const list = (name: string, rows: Activity[]) =>
     rows.length > 0 && (
-      <div className="mt-5 first:mt-0">
-        <h3 className={name === "Overdue" ? "mb-1 text-sm text-raspberry" : "mb-1 text-sm"}>{name}</h3>
+      <div className="mt-5">
+        <h3 className={name === "Overdue" ? "mb-1 text-raspberry" : "mb-1"}>{name}</h3>
         <ul aria-label={name}>
           {rows.map((activity) => (
             <li key={activity.id} data-id={activity.id} className="grid grid-cols-[22px_minmax(0,1fr)_auto] items-center gap-3 py-2">
@@ -63,7 +65,7 @@ export function FollowUps({ groups }: { groups: DashboardData["follow_ups"] }) {
                 <Text>{activity.description}</Text>
                 <Owner entry={activity} />
               </div>
-              <span className={`mono text-[12.5px] ${name === "Overdue" ? "font-semibold text-raspberry" : "text-quiet"}`}>{day(activity.follow_up_date!)}</span>
+              <span className={`mono text-[12.5px] tracking-[-0.02em] ${name === "Overdue" ? "font-semibold text-raspberry" : "text-quiet"}`}>{day(activity.follow_up_date!)}</span>
             </li>
           ))}
         </ul>

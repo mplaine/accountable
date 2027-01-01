@@ -20,7 +20,7 @@ export function WonBars({ months }: { months: DashboardData["won_months"] }) {
             axisLine={false}
             tickLine={false}
             tick={({ x, y, index }) => (
-              <text x={x} y={Number(y) + 14} textAnchor="middle" className="fill-quiet text-[13px]">
+              <text x={x} y={Number(y) + 14} textAnchor="middle" className="fill-quiet text-[12px]">
                 {month(months[index].month)}
               </text>
             )}

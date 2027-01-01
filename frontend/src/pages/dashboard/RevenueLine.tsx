@@ -16,8 +16,8 @@ export function RevenueLine({ months }: { months: DashboardData["won_months"] })
     now: index >= last - 1 ? one.value : null,
   }));
   const step = width / months.length;
-  // If the values are too wide for one row, every second value stands one row lower.
-  const drop = Math.max(...months.map((one) => shortMoney(one.value).length)) * 7.2 > step - 4 ? 15 : 0;
+  // One letter of a value is 6.72 px wide. If the values are too wide for one row, every second value stands one row lower.
+  const drop = Math.max(...months.map((one) => shortMoney(one.value).length)) * 6.72 > step - 4 ? 15 : 0;
   const label = `Revenue won: ${months.map((one) => `${month(one.month)} ${shortMoney(one.value)}`).join(", ")}`;
 
   return (
@@ -34,10 +34,10 @@ export function RevenueLine({ months }: { months: DashboardData["won_months"] })
             tickLine={false}
             tick={({ x, y, index }) => (
               <g textAnchor="middle">
-                <text x={x} y={Number(y) + 14} className="fill-quiet text-[13px]">
+                <text x={x} y={Number(y) + 14} className="fill-quiet text-[12px]">
                   {month(months[index].month)}
                 </text>
-                <text x={x} y={Number(y) + 33 + (index % 2) * drop} className="mono text-xs" fill={INK}>
+                <text x={x} y={Number(y) + 33 + (index % 2) * drop} className="mono text-[12px] tracking-[-0.04em]" fill={INK}>
                   {shortMoney(months[index].value)}
                 </text>
               </g>

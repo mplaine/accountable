@@ -1,10 +1,10 @@
-import { Building2, ContactRound, Handshake, LayoutDashboard, SquareKanban } from "lucide-react";
+import { Building2, Handshake, LayoutDashboard, SquareKanban, Users } from "lucide-react";
 import { NavLink } from "react-router";
 
 const sections = [
   { name: "Dashboard", to: "/", icon: LayoutDashboard },
   { name: "Organizations", to: "/organizations", icon: Building2 },
-  { name: "Contacts", to: "/contacts", icon: ContactRound },
+  { name: "Contacts", to: "/contacts", icon: Users },
   { name: "Deals", to: "/deals", icon: Handshake },
   { name: "Pipeline", to: "/pipeline", icon: SquareKanban },
 ];
@@ -12,7 +12,7 @@ const sections = [
 export function Sidebar() {
   return (
     <aside className="sticky top-0 h-screen px-3 py-6">
-      <div className="px-3 text-lg font-bold tracking-tight">Accountable</div>
+      <div className="px-3 text-[18px] font-bold tracking-[-0.02em]">Accountable</div>
       <nav aria-label="Sections" className="mt-7 grid gap-0.5">
         {sections.map(({ name, to, icon: Icon }) => (
           <NavLink
