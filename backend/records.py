@@ -8,7 +8,7 @@ from sqlalchemy import Connection, Select, Table, func, select
 from backend import db
 from backend.schemas import FieldError
 
-GONE = "This record no longer exists."
+GONE = "This record no longer exists. Refresh the page to see the current records."
 
 Id = Annotated[int, Path(ge=1, le=2**63 - 1)]
 

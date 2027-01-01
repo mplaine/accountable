@@ -10,7 +10,7 @@ from backend import db
 
 MESSAGES = {
     "name": "Enter a name with at most 200 characters.",
-    "website": "Enter a web address such as example.com.",
+    "website": "Enter a web address such as example.com, with at most 200 characters.",
     "industry": "Use at most 200 characters.",
     "notes": "Use at most 5,000 characters.",
     "email": "Enter an email address such as name@example.com.",
@@ -53,7 +53,10 @@ def web_address(value: str) -> str:
     scheme, rest = value.split("://", 1)
     check(re.fullmatch(r"https?", scheme, re.IGNORECASE) is not None)
     check(re.fullmatch(r"[\w-]+(\.[\w-]+)+(:\d{1,5})?([/?#]\S*)?", rest) is not None)
-    return f"{scheme.lower()}://{rest}"
+    address = f"{scheme.lower()}://{rest}"
+    # A longer address could not pass the limit of `Name` when the form sends it again.
+    check(len(address) <= 200)
+    return address
 
 
 def real_year(value: date) -> date:

@@ -35,7 +35,8 @@ export function DeleteDialog({ kind, id, ask, onClose, onDeleted }: Props) {
       }
     }
     onDeleted?.();
-    await client.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== "question" });
+    // The page of the deleted record can still be on the screen. It must not read that record again.
+    await client.invalidateQueries({ predicate: ({ queryKey: [first, second] }) => first !== "question" && !(first === kind && second === id) });
     onClose();
   }
 

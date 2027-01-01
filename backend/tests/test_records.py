@@ -43,7 +43,7 @@ def test_a_record_can_be_added_read_changed_and_deleted(client, kind):
         client.delete(f"/api/{kind}/{record['id']}"),
     ):
         assert answer.status_code == 404
-        assert answer.json() == {"message": "This record no longer exists."}
+        assert answer.json() == {"message": "This record no longer exists. Refresh the page to see the current records."}
 
 
 @pytest.mark.parametrize("number", ["0", "-1", "abc", "99999999999999999999"])
@@ -60,6 +60,8 @@ WRONG = [
     ("organizations", "website", "ftp://example.com"),
     ("organizations", "website", "https://user@example.com"),
     ("organizations", "website", "none"),
+    # The address has 193 characters, and "https://" makes it too long to save again.
+    ("organizations", "website", "x" * 181 + ".example.com"),
     ("contacts", "email", "priya"),
     ("contacts", "status", "Friend"),
     ("contacts", "organization_id", 99),
@@ -125,6 +127,7 @@ def test_empty_text_is_no_value(client):
         ("http://northside.example.com/menu?day=1", "http://northside.example.com/menu?day=1"),
         ("HTTPS://northside.example.com", "https://northside.example.com"),
         ("northside.example.com:8080", "https://northside.example.com:8080"),
+        ("x" * 180 + ".example.com", "https://" + "x" * 180 + ".example.com"),
     ],
 )
 def test_a_website_gets_https_when_it_is_left_out(client, typed, saved):

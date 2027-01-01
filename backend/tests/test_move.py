@@ -101,5 +101,6 @@ def test_a_move_that_fails_halfway_changes_nothing(client, board, move, monkeypa
         answer = move(board["A"], "Won")
     assert answer.status_code == 500
     assert list(answer.json()) == ["message"]
+    assert "Try again." in answer.json()["message"]
     assert client.get("/api/deals").json() == before
     assert client.get(f"/api/deals/{board['A']}/timeline").json() == []

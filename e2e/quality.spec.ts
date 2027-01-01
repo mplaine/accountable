@@ -9,6 +9,19 @@ async function check(page: Page, name: string, part = "body") {
   expect.soft(passes.map(({ id }) => id), name).toContain("color-contrast");
 }
 
+/** True if the focused control has a visible outline, or if no control has the focus. A card of the board has its outline on its child. */
+const hasOutline = (page: Page) =>
+  page.evaluate(() => {
+    const control = document.activeElement!;
+    return (
+      control === document.body ||
+      [control, ...control.children].some((part) => {
+        const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(part);
+        return boxShadow !== "none" || (outlineStyle !== "none" && parseFloat(outlineWidth) >= 2);
+      })
+    );
+  });
+
 /** The address of a record with this name. */
 async function addressOf(read: (path: string) => Promise<any>, kind: string, name: string) {
   return `/${kind}/${(await read(`/${kind}`)).find((one: { name: string }) => one.name === name).id}`;
@@ -24,11 +37,7 @@ test("add, change and delete a record with the keyboard only", async ({ page }) 
     for (let turn = 0; turn < 200; turn++) {
       if (await control.evaluate((one) => one === document.activeElement)) return;
       await press("Tab");
-      const outline = await page.evaluate(() => {
-        const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(document.activeElement!);
-        return document.activeElement === document.body || boxShadow !== "none" || (outlineStyle !== "none" && parseFloat(outlineWidth) >= 2);
-      });
-      expect(outline, await page.evaluate(() => document.activeElement!.outerHTML.slice(0, 200))).toBe(true);
+      expect(await hasOutline(page), await page.evaluate(() => document.activeElement!.outerHTML.slice(0, 200))).toBe(true);
     }
     throw new Error(`Tab never reaches ${name}`);
   }
@@ -87,6 +96,8 @@ test("choose a stage and a contact with the keyboard only", async ({ page }) => 
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: /^Main contact/ })).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(page.getByPlaceholder("Search", { exact: true })).toBeFocused();
+  expect.soft(await hasOutline(page), "the search of the picker").toBe(true);
   // The names are in alphabetical order, after the choice of no contact.
   await expect(page.getByRole("option").nth(1)).toContainText("Adrian Stone");
   await expect(page.getByRole("option").nth(2)).toContainText("Aisha Karim");
@@ -99,6 +110,7 @@ test("choose a stage and a contact with the keyboard only", async ({ page }) => 
   await expect(page.getByRole("option", { name: "New" })).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("option", { name: "Qualified" })).toBeFocused();
+  expect.soft(await hasOutline(page), "a stage in the list").toBe(true);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("combobox", { name: "Stage" })).toHaveText("Qualified");
   await expect(page.getByRole("combobox", { name: "Stage" })).toBeFocused();
@@ -108,6 +120,16 @@ test("choose a stage and a contact with the keyboard only", async ({ page }) => 
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("searchbox").fill("kite");
   await expect(row(page, "Kite tablets")).toContainText("Priya Shah");
+});
+
+test("every control on the pipeline has a visible outline", async ({ page }) => {
+  await page.goto("/pipeline");
+  const last = column(page, "Lost").getByRole("group").first();
+  await expect(last).toBeVisible();
+  while (!(await last.evaluate((one) => one === document.activeElement))) {
+    await page.keyboard.press("Tab");
+    expect(await hasOutline(page), await page.evaluate(() => document.activeElement!.outerHTML.slice(0, 200))).toBe(true);
+  }
 });
 
 test("the focus stays near when its control leaves the screen", async ({ page, allow }) => {

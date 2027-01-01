@@ -44,11 +44,25 @@ Set `ACCOUNTABLE_DB` to the path of a file if you want another database.
 - Accountable serves one person on one computer. It has no sign-in, and other devices cannot open it.
 - We tested it only on a Mac with Google Chrome. Nobody has tested Windows or Linux yet.
 - The smallest window is 1280 by 720 px.
-- A name or another short text has at most 200 characters. Notes and descriptions have at most 5,000.
+- A name or another short text has at most 200 characters. Notes and descriptions have at most 5,000. The limit of a website includes its `https://`.
 - The value of a deal is a whole number of dollars, and at most $999,999,999.
 - A date is in the years 2000 to 2100.
 - A date field shows the date in the format of the computer. Every other date looks like `Jan 5, 2027`.
 - Accountable has no tool that changes the tables of a saved database. Before you change a table in `backend/db.py`, add such a tool, or start with a new file.
+
+## Review findings
+
+We reviewed the `mvp` branch against `docs/REVIEW.md` two times on January 1, 2027. We found seven problems and fixed them all. Each fix has a test. The codes are requirements in `docs/spec.md`.
+
+| Problem | Level | State |
+|---|---|---|
+| The search of a picker and the options of a list showed no outline when they had the focus (Q2). | Important | Fixed |
+| A website of 193 to 200 characters without `https://` was saved, but the form then refused every later change (O1). | Nit | Fixed |
+| After an error in the backend, the message did not say what to do next (G3). | Nit | Fixed |
+| After a save of a deleted record, the message did not say what to do next (G3). | Nit | Fixed |
+| On the pipeline, Tab stopped at the card list of each column, and the list showed no outline (Q2). | Important | Fixed |
+| After a delete on the page of a record, the page read the record again and caused an error in the console (Q6). | Important | Fixed |
+| The form refused a website that starts with `HTTPS://`, but the backend accepts it (O1). | Nit | Fixed |
 
 ## Speed
 

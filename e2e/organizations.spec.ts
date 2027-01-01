@@ -82,10 +82,20 @@ test("a wrong value has a message beside its field, and nothing is saved", async
   await form.getByRole("button", { name: "Save" }).click();
   await expect(form.getByLabel("Name")).toHaveAccessibleDescription("Enter a name with at most 200 characters.");
   await expect(form.getByLabel("Name")).toBeFocused();
-  await expect(form.getByLabel("Website")).toHaveAccessibleDescription("Enter a web address such as example.com.");
+  await expect(form.getByLabel("Website")).toHaveAccessibleDescription("Enter a web address such as example.com, with at most 200 characters.");
   await expect(form.getByLabel("Website")).toHaveValue("no address");
   await form.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByText("25 organizations")).toBeVisible();
+});
+
+test("a website can start with capital letters", async ({ page }) => {
+  await page.goto("/organizations");
+  await page.getByRole("button", { name: "Add organization" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("Name").fill("Zephyr Kites");
+  await form.getByLabel("Website").fill("HTTPS://zephyr.example.com");
+  await form.getByRole("button", { name: "Save" }).click();
+  await expect(row(page, "Zephyr Kites").getByRole("link", { name: "zephyr.example.com" })).toHaveAttribute("href", "https://zephyr.example.com");
 });
 
 test("a failed save keeps the text of the form", async ({ page, allow }) => {
@@ -101,6 +111,21 @@ test("a failed save keeps the text of the form", async ({ page, allow }) => {
   await form.getByRole("button", { name: "Save" }).click();
   await expect(form).toBeHidden();
   await expect(page.getByText("26 organizations")).toBeVisible();
+});
+
+test("a save of a deleted record keeps the text of the form, and says what to do next", async ({ page, allow, request }) => {
+  allow(/404/);
+  await page.goto("/organizations");
+  await page.getByRole("button", { name: "Edit Amber Valley Farm" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("Name").fill("Zephyr Kites");
+  const all = await (await request.get("/api/organizations")).json();
+  await request.delete(`/api/organizations/${all.find((one: { name: string }) => one.name === "Amber Valley Farm").id}`);
+  await form.getByRole("button", { name: "Save" }).click();
+  await expect(form.getByRole("alert")).toHaveText("This record no longer exists. Refresh the page to see the current records.");
+  await expect(form.getByLabel("Name")).toHaveValue("Zephyr Kites");
+  await page.reload();
+  await expect(page.getByText("24 organizations")).toBeVisible();
 });
 
 test("two quick clicks on Save add one record", async ({ page }) => {
@@ -132,6 +157,26 @@ test("the address of a deleted record says so", async ({ page, allow, request })
   await expect(page.getByText("This record no longer exists")).toBeVisible();
   await page.getByRole("link", { name: "All organizations" }).click();
   await expect(page).toHaveURL("/organizations");
+});
+
+test("a record of each kind can be deleted from its own page, and the page does not read it again", async ({ page, read }) => {
+  const sent: string[] = [];
+  page.on("request", (request) => void sent.push(`${request.method()} ${new URL(request.url()).pathname}`));
+  for (const [kind, name] of [
+    ["organizations", "Bluebird Travel"],
+    ["contacts", "Priya Shah"],
+    ["deals", "Document system"],
+  ]) {
+    const { id } = (await read(`/${kind}`)).find((one: { name: string }) => one.name === name);
+    await page.goto(`/${kind}/${id}`);
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await page.getByRole("alertdialog", { name: `Delete ${name}?` }).getByRole("button", { name: "Delete" }).click();
+    await expect(page).toHaveURL(`/${kind}`);
+    await expect(page.getByRole("searchbox")).toBeVisible();
+    await expect(row(page, name)).toBeHidden();
+    const after = sent.slice(sent.indexOf(`DELETE /api/${kind}/${id}`) + 1);
+    expect.soft(after.filter((one) => one.startsWith(`GET /api/${kind}/${id}`))).toEqual([]);
+  }
 });
 
 test("a screen with no answer can try again", async ({ page, allow }) => {

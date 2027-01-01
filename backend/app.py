@@ -60,4 +60,4 @@ def http_error(_: Request, error: AnyHTTPException) -> JSONResponse:
 
 @app.exception_handler(Exception)
 def any_error(_: Request, __: Exception) -> JSONResponse:
-    return JSONResponse({"message": "Accountable could not do this. Nothing changed."}, 500)
+    return JSONResponse({"message": "Accountable could not do this. Nothing changed. Try again. If it fails again, restart Accountable."}, 500)

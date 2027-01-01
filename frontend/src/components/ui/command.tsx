@@ -7,9 +7,9 @@ export const Command = CommandPrimitive;
 
 export function CommandInput({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div className="flex items-center gap-2 px-3 pt-1">
+    <div className="flex items-center gap-1 px-3 pt-1">
       <SearchIcon className="size-4 shrink-0 text-quiet" aria-hidden />
-      <CommandPrimitive.Input className={cn("h-9 w-full bg-transparent outline-hidden placeholder:text-quiet", className)} {...props} />
+      <CommandPrimitive.Input className={cn("h-9 w-full bg-transparent px-1.5 -outline-offset-2 placeholder:text-quiet", className)} {...props} />
     </div>
   );
 }

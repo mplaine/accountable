@@ -76,6 +76,8 @@ function Column({ name, color, ink, cards, today, onAdd }: ColumnProps) {
               scrollerRef={(element) => provided.innerRef(element as HTMLElement | null)}
               style={{ height: "100%" }}
               className="no-scrollbar"
+              // Tab goes to the cards. The list itself is no control, and it shows no outline.
+              tabIndex={-1}
               // The drag library needs the cards just outside the visible area.
               increaseViewportBy={400}
               data={cards}

@@ -26,8 +26,8 @@ export function OrganizationForm({ record, onClose }: Props) {
       <Field name="name" label="Name" problem="Enter a name with at most 200 characters.">
         {(control) => <Input {...control} {...text("name")} required />}
       </Field>
-      <Field name="website" label="Website" problem="Enter a web address such as example.com.">
-        {(control) => <Input {...control} {...text("website")} pattern="\s*(https?:\/\/)?[^\s@\/?#:.]+(\.[^\s@\/?#:.]+)+([:\/?#]\S*)?\s*" />}
+      <Field name="website" label="Website" problem="Enter a web address such as example.com, with at most 200 characters.">
+        {(control) => <Input {...control} {...text("website")} pattern="\s*((?i:https?):\/\/)?[^\s@\/?#:.]+(\.[^\s@\/?#:.]+)+([:\/?#]\S*)?\s*" />}
       </Field>
       <Field name="industry" label="Industry" problem="Use at most 200 characters.">
         {(control) => <Input {...control} {...text("industry")} />}
