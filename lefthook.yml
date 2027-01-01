@@ -1,0 +1,28 @@
+# Git runs this hook before each commit. It leaves out the tests, so that it stays quick.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: ["frontend/*", "e2e/*", ".claude/hooks/*", "eslint.config.js", "package.json"]
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff
+            glob: ["backend/*.py", "e2e/*.py"]
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: lint
+            run: npm run lint
+          - name: types
+            run: npm run typecheck
+          - name: gitleaks
+            run: gitleaks git --staged --redact --no-banner
+            fail_text: "gitleaks found a secret, or it is not installed. To install it on a Mac, run `brew install gitleaks`."

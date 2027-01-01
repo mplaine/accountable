@@ -4,6 +4,31 @@
         "ask": ["Bash(git push *)"],
         "deny": ["Read(./.env)"]
     },
+    "hooks": {
+        "PreToolUse": [
+            {
+                "matcher": "Edit|Write|NotebookEdit|Bash|PowerShell|Monitor|mcp__terminal__run_in_terminal",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-env.js\""
+                    }
+                ]
+            }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-on-stop.js\"",
+                        "timeout": 300,
+                        "statusMessage": "Running npm run check:quick"
+                    }
+                ]
+            }
+        ]
+    },
     "enabledPlugins": {
         "frontend-design@anthropic-plugin-directory": true
     }

@@ -12,8 +12,8 @@
     "dev": "concurrently --kill-others --names backend,frontend \"uv run uvicorn backend.app:app --host 127.0.0.1 --port 8000\" \"npm run dev --workspace frontend\"",
     "check": "npm run check:quick && npm run test:e2e",
     "check:quick": "concurrently --group \"npm:format:check\" \"npm:lint\" \"npm:typecheck\" \"npm:secrets\" \"npm:test:unit\"",
-    "format": "prettier --write eslint.config.js package.json frontend e2e && uv run ruff format backend e2e",
-    "format:check": "prettier --check eslint.config.js package.json frontend e2e && uv run ruff format --check backend e2e",
+    "format": "prettier --write .claude/hooks eslint.config.js package.json frontend e2e && uv run ruff format backend e2e",
+    "format:check": "prettier --check .claude/hooks eslint.config.js package.json frontend e2e && uv run ruff format --check backend e2e",
     "lint": "eslint --max-warnings 0 frontend && uv run ruff check backend e2e",
     "typecheck": "npm run typecheck --workspace frontend && tsc --project e2e && uv run ty check backend e2e",
     "secrets": "gitleaks git --redact --no-banner && gitleaks dir --redact --no-banner --config .gitleaks-files.toml",
@@ -33,8 +33,12 @@
     "eslint": "^10.17.0",
     "eslint-plugin-jsx-a11y-x": "^0.2.1",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "lefthook": "^2.3.3",
     "prettier": "^3.10.3",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.79.0"
+  },
+  "allowScripts": {
+    "lefthook@2.3.3": true
   }
 }

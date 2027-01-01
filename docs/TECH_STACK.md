@@ -23,12 +23,20 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 
 The checks are:
 
-1. Formatting: Prettier for the frontend and the end-to-end tests, and ruff for the backend
+1. Formatting: Prettier for the frontend, the end-to-end tests and the agent hooks, and ruff for the backend
 2. Lint: ESLint for the frontend, with the recommended TypeScript, React Hooks and accessibility rules, and ruff for the backend
 3. Complexity: at most 15 per function, with ESLint's `complexity` and ruff's `C901`
 4. Types: tsc for the frontend and the end-to-end tests, and ty for the backend
 5. Secrets: gitleaks for the git history and for the files on disk, where only the git-ignored `.env` may hold secrets
 6. Unit test coverage: at least 80% for the frontend and for the backend
+
+Three hooks run on their own:
+
+- **Before each commit:** lefthook formats the staged files. Then it runs the lint and type checks, and gitleaks reads the staged changes. It leaves out the tests, so that a commit stays quick. `lefthook.yml` holds the setup, and `npm install` installs the hook.
+- **When Claude Code finishes a turn:** `.claude/hooks/check-on-stop.js` runs `npm run check:quick` and sends a failure back to the agent. It blocks the agent once, and then the agent can stop.
+- **When Claude Code wants to change `.env`:** `.claude/hooks/protect-env.js` blocks the edit. It also blocks every shell command that names `.env`, because a command can change a file in many ways. Only you edit that file.
+
+`.claude/settings.json` turns on the two hooks of Claude Code. Other coding agents do not run them, but the commit hook works with every agent.
 
 `tsc` comes from TypeScript 7, in the package `@typescript/native`. That version has no API for other tools, so the package `typescript` holds TypeScript 6 for ESLint. When `typescript-eslint` supports TypeScript 7, one package is enough.
 
