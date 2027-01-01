@@ -25,4 +25,6 @@ The tests start their own copy of Accountable, with their own ports and database
 
 ## Git
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 After you merge a branch into `main` and push `main`, delete the local branch with `git branch -d`. Do not ask first.
