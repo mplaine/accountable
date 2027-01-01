@@ -145,7 +145,7 @@ The edit form fills in the new probability and the new date when the salesperson
 - **H2.** A line chart shows the revenue won in each of the last 12 months. A month with no wins shows $0.
 - **H3.** A bar chart shows the number of deals won in each of the same months.
 - **H4.** A funnel shows the value that reaches each stage, from New to Won. An open or won deal counts in its stage and in every stage before it.
-- **H5.** In the funnel, a lost deal counts up to its last stage before Lost, but never in Won. A deal that started at Lost counts only in New.
+- **H5.** In the funnel, a lost deal counts up to its last stage before Lost, but never in Won. A deal that started at Lost counts only in New. Beside each value, the funnel shows its share of the stage before, in whole percent. If the stage before has no value, the funnel shows no share.
 - **H6.** A follow-up list shows every open follow-up under Overdue, Today or Upcoming, with the earliest date first. Each one links to its contact or deal, and the salesperson can mark it done there.
 - **H7.** A recent activity list shows the latest 10 activities and stage entries. Each one links to its contact or deal.
 - **H8.** Every chart shows its values as text, so nobody needs the mouse or the color to read it.
@@ -294,7 +294,7 @@ The brand skill, `.claude/skills/brand/`, sets the look. This section says how t
 
 - The page background is `#F0F4F5`. Panels, cards and dialogs are white and rounded, with no outline.
 - Space separates panels. A panel has no border on one edge, and the page has no line at the top.
-- Fills are flat. At most one chart uses a soft gradient.
+- Fills are flat, in the charts too.
 
 **Motion**
 
@@ -304,11 +304,43 @@ The brand skill, `.claude/skills/brand/`, sets the look. This section says how t
 
 - The smallest window is 1280 by 720 px.
 
-**For the mockups to settle**
+### Chosen mockup
 
-- The place of the navigation.
-- The layout of the dashboard and the shape of the funnel.
-- The density of the cards.
+The project owner looked at mockups A, B and C, and then asked for a mix of A and B. `docs/mockups/d-combined.html` is the result, and the app follows it. The screenshots `d-combined-dashboard.png` and `d-combined-pipeline.png` are beside it. If the mockup and this document differ, this document is right.
+
+| Mockup | What the project owner said | What we took |
+|---|---|---|
+| A, Flow | The funnel is too fancy, and the rest is good. The pipeline looks good, but its columns are not clearly separate. | The dashboard layout, the colored column headings and the cards |
+| B, Desk | The navigation is great. The columns in the pipeline are clearer. | The sidebar and the separate columns |
+| C, Rings | Nothing great about it. | Nothing |
+
+The first funnel in the mix had bars that started at the same line. The project owner said that it must be simple and clear, and must show how the funnel shrinks at each step. We drew it again, and the last version follows a picture that the project owner sent.
+
+**Navigation**
+
+- A sidebar on the left, 196 px wide, holds the name Accountable and the five sections. Each section has an icon and a label.
+- The current section has a white background and bold text. The sidebar stays in place when the page scrolls.
+
+**Dashboard**, from top to bottom:
+
+1. One sentence in Instrument Serif, with the four figures beside it. The sentence says how many follow-ups are overdue and how many are due today. If there are none, it says "No follow-ups are overdue or due today."
+2. The funnel, across the full width. Its title is "Sales funnel", and a short note on the right says what the figures show.
+   - The shape has five steps, from New at the top to Won at the bottom. The top edge of a step is in proportion to its value.
+   - The sides of a step slope toward the next one, and only a thin white line separates them. Won becomes narrower too, but only for the shape.
+   - Each step has one flat color and slightly rounded corners. Its name is in the middle of it.
+   - A dotted line leads from each step to its value and its share on the right.
+   - If a step is too narrow for its name, the name stands to the right of the step.
+3. The line chart of revenue won, and the narrower bar chart of deals won.
+4. Recent activity, and the follow-up list under the bar chart.
+
+- The line chart shows the value of each month under the name of the month. A dashed line leads to the current month, because the month is not over.
+
+**Pipeline**
+
+- Each column is a rounded area in `#E1E9EB`, with 8 px of space between the columns. Its cards stay inside it.
+- The heading fills the top of the column with the stage color. It shows the name, the count, the total value and the expected revenue.
+- An Add deal button stands under the heading. The heading and the button stay in place when the cards scroll.
+- A card shows the name, the organization, and then the value and the close date on one line. "Late" stands beside the organization, or under it in a narrow column.
 
 ### Messages
 
@@ -347,7 +379,7 @@ The last constraint in `docs/intent.md` lists what is out of scope, such as sign
 | 4. Pipeline | P1 to P8, D3, D6 to D8 |
 | 5. Timelines and follow-ups | A1 to A4, C4, D6, H6, H7 |
 | 6. Dashboard figures match the data | H1 to H7, H9 |
-| 7. Sharp, modern, on brand | Look, G6, H2 to H4 |
+| 7. Sharp, modern, on brand | Look, Chosen mockup, G6, H2 to H4 |
 | 8. Each question answered within a minute | G1, C4, H1 to H7 |
 | 9. Speed, keyboard, contrast, access | Q1 to Q5, P8, H8 |
 | 10. Checked in a real browser | Q6, and the Proof section of `docs/plan.md` |

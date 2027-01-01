@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mockup D: Combined</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif&family=JetBrains+Mono:wght@400..700&display=swap">
+<link rel="stylesheet" href="brand.css">
+<style>
+  body { display: grid; grid-template-columns: 196px minmax(0, 1fr); }
+  aside { position: sticky; top: 0; height: 100vh; padding: 24px 12px; }
+  .brand { font-weight: 700; font-size: 18px; letter-spacing: -.02em; padding: 0 12px; }
+  nav { display: grid; gap: 2px; margin-top: 28px; }
+  nav a { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; font-weight: 500; color: var(--quiet); }
+  nav a:hover { color: var(--midnight); text-decoration: none; }
+  nav a[aria-current] { background: #fff; color: var(--midnight); font-weight: 600; }
+  main { min-width: 0; padding: 0 16px 16px 4px; }
+  h1, h2 { font-weight: 600; letter-spacing: -.01em; }
+  h2 { font-size: 17px; }
+
+  .lead { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 26px 0 24px; }
+  .lead h1 { font: 400 38px/1.1 var(--serif); max-width: 11em; }
+  .figures { display: flex; gap: 36px; }
+  .figures dt { font-weight: 500; white-space: nowrap; }
+  .figures dd { margin: 0; }
+  .figures .n { font: 500 27px/1.3 var(--mono); letter-spacing: -.04em; }
+  .figures small { font-size: 13px; white-space: nowrap; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; }
+  .panel { padding: 22px 24px; }
+  .wide { grid-column: 1 / -1; }
+  .panel > h2 + * { margin-top: 18px; }
+
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .head small { font-size: 13px; }
+
+  .lists h3 { font-size: 14px; font-weight: 600; margin: 20px 0 4px; }
+  .todo li { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; }
+  .todo b, .feed b { font-weight: 500; display: block; }
+  .todo small, .feed small { font-size: 13px; }
+  .todo .mono, .feed .mono { font-size: 12.5px; letter-spacing: -.02em; }
+  .feed li { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 13px 0; }
+  .feed .badge { width: 34px; height: 34px; border-radius: 50%; background: var(--page); display: grid; place-items: center; }
+
+  #pipeline { display: flex; flex-direction: column; height: 100vh; padding-bottom: 16px; }
+  .top { display: flex; align-items: end; justify-content: space-between; padding: 22px 0 18px; }
+  .top h1 { font-size: 30px; line-height: 1.1; }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .lane { background: #E1E9EB; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  .lane header { background: var(--c); color: var(--ink); padding: 11px 14px 12px; }
+  .lane h2 { font-size: 15px; display: flex; justify-content: space-between; }
+  .lane .n { font: 600 19px/1.5 var(--mono); letter-spacing: -.04em; }
+  .lane header small { font-size: 12.5px; }
+  .add { margin: 6px 6px 0; padding: 7px; border-radius: 10px; display: flex; gap: 6px; align-items: center; justify-content: center; font-weight: 500; }
+  .add:hover { background: #fff; }
+  .add .icon { width: 16px; height: 16px; }
+  .lane ul { overflow-y: auto; padding: 0 6px 12px; scrollbar-width: none; }
+  .card { background: #fff; border-radius: 10px; padding: 10px; margin-top: 6px; cursor: grab; }
+  .card a { font-weight: 600; line-height: 1.3; display: block; }
+  .card p { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 6px; font-size: 12.5px; margin-top: 2px; }
+  .card .late { padding: 0 7px; line-height: 17px; }
+  .card p + p { margin-top: 7px; font-family: var(--mono); font-size: 12px; letter-spacing: -.04em; }
+  .card strong { font-weight: 600; font-size: 14px; }
+  @media (max-width: 1399px) {
+    .lead h1 { font-size: 32px; }
+    .figures { gap: 24px; }
+    .figures .n { font-size: 24px; }
+    .card strong { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<aside><div class="brand">Accountable</div><nav aria-label="Sections"></nav></aside>
+
+<main id="dashboard">
+  <div class="lead">
+    <h1>Four follow-ups are overdue, and two are due today.</h1>
+    <dl class="figures" id="figures"></dl>
+  </div>
+  <div class="grid">
+    <section class="panel wide"><div class="head"><h2>Sales funnel</h2><small class="quiet">Value that reaches each stage, and its share of the stage before</small></div><div id="funnel"></div></section>
+    <section class="panel"><h2>Revenue won each month</h2><div id="line"></div></section>
+    <section class="panel"><h2>Deals won each month</h2><div id="bars"></div></section>
+    <section class="panel lists"><h2>Recent activity</h2><ul class="feed" id="feed"></ul></section>
+    <section class="panel lists"><h2>Follow-ups</h2><div class="todo" id="todo"></div></section>
+  </div>
+</main>
+
+<main id="pipeline" hidden>
+  <div class="top"><h1>Pipeline</h1><dl class="figures" id="totals"></dl></div>
+  <div class="cols" id="cols"></div>
+</main>
+
+<script src="sample.js"></script>
+<script>
+$("nav").innerHTML = navLinks(true);
+const fig = (label, value, note = "") => `<div><dt>${label}</dt><dd class="n">${value}</dd>${note && `<dd><small class="quiet">${note}</small></dd>`}</div>`;
+$("#figures").innerHTML =
+  fig("Revenue won this month", money(NOW.value), `Last month <span class="mono">${money(LAST.value)}</span>`) +
+  fig("Deals won this month", NOW.count, `Last month <span class="mono">${LAST.count}</span>`) +
+  fig("Open pipeline", money(sum(OPEN)), `<span class="mono">${OPEN.length}</span> open deals`) +
+  fig("Expected revenue", money(expected(OPEN)), "Value times probability");
+
+// The funnel. The top edge of each step is in proportion to its value, and its sides slope toward the next step. The round stroke makes the soft corners.
+const share = i => i ? `${Math.round(100 * FUNNEL[i].value / FUNNEL[i - 1].value)}% of ${FUNNEL[i - 1].name}` : "All deals";
+$("#funnel").dataset.label = FUNNEL.map((f, i) => `${f.name} ${money(f.value)}, ${share(i)}`).join("; ");
+draw("#funnel", 197, w => {
+  const row = 40, tall = 37, r = 2, mid = w * .31;
+  const half = i => mid * FUNNEL[i].value / FUNNEL[0].value;
+  return FUNNEL.map((f, i) => {
+    const y = i * row, top = half(i), next = i < 4 ? half(i + 1) : top * .7, low = top + (next - top) * tall / row, base = y + tall / 2 + 5;
+    return `<path d="M${mid - top + r} ${y + r}H${mid + top - r}L${mid + low - r} ${y + tall - r}H${mid - low + r}Z" fill="${f.color}" stroke="${f.color}" stroke-width="${2 * r}" stroke-linejoin="round"/>
+       <text x="${mid}" y="${base}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:${f.ink}">${f.name}</text>
+       <line x1="${Math.round(mid + (top + low) / 2 + 16)}" x2="${w - 162 - money(f.value).length * 8.4}" y1="${y + tall / 2}" y2="${y + tall / 2}" stroke="#A9BABF" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0 5"/>
+       <text x="${w - 150}" y="${base}" text-anchor="end" class="mono" style="font-size:14px;font-weight:500">${money(f.value)}</text>
+       <text x="${w}" y="${base}" text-anchor="end" class="quiet" style="font-size:13px">${share(i)}</text>`;
+  }).join("");
+});
+$("#line").dataset.label = "Revenue won: " + MONTHS.map(m => `${m.label} ${money(m.value)}`).join(", ");
+draw("#line", 220, line);
+$("#bars").dataset.label = "Deals won: " + MONTHS.map(m => `${m.label} ${m.count}`).join(", ");
+draw("#bars", 220, (w, h) => MONTHS.map((m, i) => {
+  const s = w / 12, x = s * (i + .5), b = Math.min(22, s - 8), bh = m.count * (h - 54) / Math.max(...MONTHS.map(n => n.count)), y = h - 30 - bh;
+  return `<path d="M${x - b / 2} ${h - 30}V${y + 5}a5 5 0 0 1 5-5h${b - 10}a5 5 0 0 1 5 5V${h - 30}z" fill="#073B4C"/>
+    <text x="${x}" y="${y - 8}" text-anchor="middle" class="mono" style="font-size:13px">${m.count}</text>
+    <text x="${x}" y="${h - 8}" text-anchor="middle" class="quiet">${month(m, s)}</text>`;
+}).join(""));
+
+$("#todo").innerHTML = groups.map(([name, rows]) => `<h3 class="${name === "Overdue" ? "overdue" : ""}">${name}</h3><ul>` + rows.map(([t, who, org, d]) =>
+  `<li>${tick(t)}<span><b>${t}</b><small class="quiet"><a href="#dashboard">${esc(who)}</a>, ${esc(org)}</small></span><span class="mono ${name === "Overdue" ? "overdue" : "quiet"}">${day(d)}</span></li>`).join("") + "</ul>").join("");
+$("#feed").innerHTML = ACTIVITY.map(([type, t, who, org, d, time]) =>
+  `<li><span class="badge">${icon(type)}</span><span><b>${t}</b><small class="quiet"><a href="#dashboard">${esc(who)}</a>, ${esc(org)}</small></span><span class="mono quiet">${day(d)}, ${time}</span></li>`).join("");
+
+$("#totals").innerHTML = fig("Open pipeline", money(sum(OPEN))) + fig("Expected revenue", money(expected(OPEN)));
+$("#cols").innerHTML = STAGES.map(s => `<section class="lane" aria-label="${s.name}" style="--c:${s.color};--ink:${s.ink}">
+  <header><h2><span>${s.name}</span><span class="mono">${inStage(s.name).length}</span></h2><div class="n">${money(sum(inStage(s.name)))}</div><small>Expected <span class="mono">${money(expected(inStage(s.name)))}</span></small></header>
+  <button class="add">${icon("Add")}Add deal</button><ul>` + inStage(s.name).map(d =>
+  `<li class="card" tabindex="0"><a href="#pipeline">${d.name}</a><p class="quiet">${esc(d.org)}${d.late ? '<span class="late">Late</span>' : ""}</p>
+   <p><strong>${money(d.value)}</strong><span class="${d.late ? "overdue" : "quiet"}">${day(d.close)}</span></p></li>`).join("") + "</ul></section>").join("");
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mockup A: Flow</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif&family=JetBrains+Mono:wght@400..700&display=swap">
+<link rel="stylesheet" href="brand.css">
+<style>
+  header { display: flex; align-items: center; gap: 40px; padding: 20px 32px 0; }
+  .brand { font-weight: 700; font-size: 19px; letter-spacing: -.02em; }
+  nav { display: flex; gap: 4px; }
+  nav a { padding: 8px 16px; border-radius: 999px; font-weight: 500; }
+  nav a:hover { background: #fff; text-decoration: none; }
+  nav a[aria-current] { background: var(--midnight); color: #fff; }
+  header time { margin-left: auto; font-size: 13px; }
+  main { padding: 0 32px 32px; }
+  h1, h2 { font-weight: 600; letter-spacing: -.01em; }
+  h2 { font-size: 17px; }
+
+  .lead { display: flex; align-items: center; justify-content: space-between; gap: 48px; padding: 36px 0 32px; }
+  .lead h1 { font: 400 40px/1.1 var(--serif); letter-spacing: -.01em; max-width: 11em; }
+  .figures { display: flex; gap: 44px; }
+  .figures dt { font-weight: 500; }
+  .figures dd { margin: 0; }
+  .figures .n { font: 500 28px/1.3 var(--mono); letter-spacing: -.04em; }
+  .figures small { font-size: 13px; }
+
+  .grid { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; }
+  .panel { padding: 22px 24px; }
+  .wide { grid-column: 1 / -1; }
+  .panel > h2 + * { margin-top: 18px; }
+
+  .lists h3 { font-size: 14px; font-weight: 600; margin: 20px 0 4px; }
+  .todo li { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; }
+  .todo b, .feed b { font-weight: 500; display: block; }
+  .todo small, .feed small { font-size: 13px; }
+  .todo .mono, .feed .mono { font-size: 12.5px; }
+  .feed li { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 13px 0; }
+  .feed .badge { width: 34px; height: 34px; border-radius: 50%; background: var(--page); display: grid; place-items: center; }
+
+  #pipeline { display: flex; flex-direction: column; height: calc(100vh - 58px); padding-bottom: 0; }
+  .top { display: flex; align-items: end; justify-content: space-between; padding: 28px 0 20px; }
+  .top h1 { font-size: 30px; line-height: 1.1; }
+  .track, .cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .track { border-radius: 16px; overflow: hidden; }
+  .track section { padding: 12px 16px 14px; }
+  .track h2 { font-size: 15px; display: flex; justify-content: space-between; }
+  .track .n { font: 600 19px/1.5 var(--mono); letter-spacing: -.04em; }
+  .track small { font-size: 12.5px; }
+  .cols { flex: 1; min-height: 0; }
+  .cols > section { padding: 10px 4px 24px; overflow-y: auto; scrollbar-width: none; }
+  .add { width: 100%; padding: 8px; border-radius: 12px; display: flex; gap: 6px; align-items: center; justify-content: center; font-weight: 500; }
+  .add:hover { background: #fff; }
+  .add .icon { width: 16px; height: 16px; }
+  .card { background: #fff; border-radius: 12px; padding: 12px 14px; margin-top: 8px; cursor: grab; }
+  .card a { font-weight: 600; line-height: 1.3; display: block; }
+  .card .org { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 13px; margin-top: 2px; }
+  .card .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; margin-top: 10px; }
+  .card .v { font: 600 14px var(--mono); letter-spacing: -.03em; }
+  .card .d { font: 400 12px var(--mono); letter-spacing: -.03em; }
+</style>
+</head>
+<body>
+<header><span class="brand">Accountable</span><nav aria-label="Sections"></nav><time class="quiet mono" id="today"></time></header>
+
+<main id="dashboard">
+  <div class="lead">
+    <h1>Four follow-ups are overdue, and two are due today.</h1>
+    <dl class="figures" id="figures"></dl>
+  </div>
+  <div class="grid">
+    <section class="panel wide"><h2>Value that reaches each stage</h2><div id="flow"></div></section>
+    <section class="panel"><h2>Revenue won each month</h2><div id="line"></div></section>
+    <section class="panel"><h2>Deals won each month</h2><div id="bars"></div></section>
+    <section class="panel lists"><h2>Recent activity</h2><ul class="feed" id="feed"></ul></section>
+    <section class="panel lists"><h2>Follow-ups</h2><div class="todo" id="todo"></div></section>
+  </div>
+</main>
+
+<main id="pipeline" hidden>
+  <div class="top"><h1>Pipeline</h1><dl class="figures" id="totals"></dl></div>
+  <div class="track" id="track"></div>
+  <div class="cols" id="cols"></div>
+</main>
+
+<script src="sample.js"></script>
+<script>
+$("nav").innerHTML = navLinks(false);
+$("#today").textContent = day(TODAY);
+const fig = (label, value, note = "") => `<div><dt>${label}</dt><dd class="n">${value}</dd><dd><small class="quiet">${note}</small></dd></div>`;
+$("#figures").innerHTML =
+  fig("Revenue won this month", money(NOW.value), `Last month <span class="mono">${money(LAST.value)}</span>`) +
+  fig("Deals won this month", NOW.count, `Last month <span class="mono">${LAST.count}</span>`) +
+  fig("Open pipeline", money(sum(OPEN)), `<span class="mono">${OPEN.length}</span> open deals`) +
+  fig("Expected revenue", money(expected(OPEN)), "Value times probability");
+
+// The funnel as a stream. Every height is in proportion to its value.
+$("#flow").dataset.label = FUNNEL.map(f => `${f.name} ${money(f.value)}`).join(", ");
+draw("#flow", 338, w => {
+  const top = 62, k = 226 / FUNNEL[0].value, nodeW = 10, last = 150;
+  const gap = (w - last) / 4, X = i => i * gap, H = i => FUNNEL[i].value * k;
+  const T = i => top + (H(0) - H(i)) * .3;
+  const band = (x1, a1, b1, x2, a2, b2) => {
+    const c = (x1 + x2) / 2;
+    return `M${x1} ${a1}C${c} ${a1} ${c} ${a2} ${x2} ${a2}L${x2} ${b2}C${c} ${b2} ${c} ${b1} ${x1} ${b1}Z`;
+  };
+  let back = "", front = "", text = "";
+  FUNNEL.forEach((f, i) => {
+    const x = X(i), t = T(i), h = H(i), x2 = x + nodeW;
+    text += `<text x="${x}" y="16" style="font-size:14px;font-weight:600">${f.name}</text>
+             <text x="${x}" y="42" class="mono" style="font-size:19px;font-weight:500;letter-spacing:-.04em">${money(f.value)}</text>`;
+    if (i === 4) { front += `<path d="M${x} ${t}h${last - 10}a10 10 0 0 1 10 10v${h - 20}a10 10 0 0 1-10 10h-${last - 10}z" fill="${f.color}"/>`; return; }
+    const on = H(i + 1), open = f.open * k, lost = f.lost * k, endX = x + gap * .62;
+    front += `<path d="${band(x2 - .5, t, t + on, X(i + 1) + .5, T(i + 1), T(i + 1) + on)}" fill="${f.color}"/><rect x="${x}" y="${t}" width="${nodeW}" height="${h}" fill="${f.color}"/>`;
+    const oy = T(i) + on + 20, ly = 318;
+    back += `<path d="${band(x2 - .5, t + on, t + on + open, endX, oy, oy + open)}" fill="${f.color}" opacity=".38"/>
+             <path d="${band(x2 - .5, t + on + open, t + h, x + gap * .5, ly, ly + lost)}" fill="#CDD8DB"/>`;
+    text += `<text x="${endX + 8}" y="${oy + open / 2 + 4}"><tspan class="quiet">Open </tspan><tspan class="mono">${money(f.open)}</tspan></text>
+             <text x="${x + gap * .5 + 8}" y="${ly + lost / 2 + 4}"><tspan class="quiet">Lost </tspan><tspan class="mono">${money(f.lost)}</tspan></text>`;
+  });
+  return `${back}${front}${text}`;
+});
+
+$("#line").dataset.label = "Revenue won: " + MONTHS.map(m => `${m.label} ${money(m.value)}`).join(", ");
+draw("#line", 230, line);
+$("#bars").dataset.label = "Deals won: " + MONTHS.map(m => `${m.label} ${m.count}`).join(", ");
+draw("#bars", 230, (w, h) => MONTHS.map((m, i) => {
+  const s = w / 12, x = s * (i + .5), bh = m.count * 76, y = h - 30 - bh;
+  return `<path d="M${x - 11} ${h - 30}V${y + 5}a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5V${h - 30}z" fill="#073B4C"/>
+    <text x="${x}" y="${y - 8}" text-anchor="middle" class="mono" style="font-size:13px">${m.count}</text>
+    <text x="${x}" y="${h - 8}" text-anchor="middle" class="quiet">${month(m, s)}</text>`;
+}).join(""));
+
+$("#todo").innerHTML = groups.map(([name, rows]) => `<h3 class="${name === "Overdue" ? "overdue" : ""}">${name}</h3><ul>` + rows.map(([t, who, org, d]) =>
+  `<li>${tick(t)}<span><b>${t}</b><small class="quiet"><a href="#dashboard">${esc(who)}</a>, ${esc(org)}</small></span><span class="mono ${name === "Overdue" ? "overdue" : "quiet"}">${day(d)}</span></li>`).join("") + "</ul>").join("");
+$("#feed").innerHTML = ACTIVITY.map(([type, t, who, org, d, time]) =>
+  `<li><span class="badge">${icon(type)}</span><span><b>${t}</b><small class="quiet"><a href="#dashboard">${esc(who)}</a>, ${esc(org)}</small></span><span class="mono quiet">${day(d)}, ${time}</span></li>`).join("");
+
+$("#totals").innerHTML = fig("Open pipeline", money(sum(OPEN))) + fig("Expected revenue", money(expected(OPEN)));
+$("#track").innerHTML = STAGES.map(s => `<section style="background:${s.color};color:${s.ink}"><h2><span>${s.name}</span><span class="mono">${inStage(s.name).length}</span></h2>
+  <div class="n">${money(sum(inStage(s.name)))}</div><small>Expected <span class="mono">${money(expected(inStage(s.name)))}</span></small></section>`).join("");
+$("#cols").innerHTML = STAGES.map(s => `<section aria-label="${s.name}"><button class="add">${icon("Add")}Add deal</button>` + inStage(s.name).map(d =>
+  `<article class="card" tabindex="0"><a href="#pipeline">${d.name}</a><div class="org quiet">${esc(d.org)}${d.late ? '<span class="late">Late</span>' : ""}</div>
+   <div class="row"><span class="v">${money(d.value)}</span><span class="d ${d.late ? "overdue" : "quiet"}">${day(d.close)}</span></div></article>`).join("") + "</section>").join("");
+start();
+</script>
+</body>
+</html>
