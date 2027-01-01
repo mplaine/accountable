@@ -1,6 +1,6 @@
 # Plan: the Accountable MVP
 
-This plan says how to build what `docs/spec.md` describes. Read `docs/intent.md`, `docs/spec.md`, `docs/TECH_STACK.md` and the brand skill first. Codes such as D6 are requirements in the spec. If this plan and the spec differ, the spec is right.
+This plan says how to build what `docs/spec.md` describes. Read `docs/changes/mvp/intent.md`, `docs/spec.md`, `docs/TECH_STACK.md` and the brand skill first. Codes such as D6 are requirements in the spec. If this plan and the spec differ, the spec is right.
 
 ## Files that change
 

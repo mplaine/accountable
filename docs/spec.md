@@ -1,49 +1,46 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This document holds the requirements and the design for the MVP. `docs/intent.md` says why we build it, and `docs/TECH_STACK.md` lists the technology.
+This document describes the whole product as it is today: the problem, the behavior and the design. `docs/TECH_STACK.md` lists the technology, and `docs/STATUS.md` says how to run Accountable.
 
-## Concerns
+Codes such as D6 name the requirements, so a plan, a test or a review can point to them. A code keeps its meaning. A new requirement takes the next free number in its group.
 
-No concern is open. The project owner accepted the recommended answer to all seven on January 1, 2027.
+## Problem
 
-1. **Close date of a reopened deal.** The intent leaves this question open. A deal that moves out of Won or Lost still holds the day it closed, so it soon looks late.
-   - Decision: Accountable keeps the expected close date and the closed date separately, and shows one of them. A reopened deal shows its earlier expected close date again. A card dropped on Won by mistake therefore keeps that date. If the date has passed, the deal shows as late until the salesperson sets a new one.
-   - Not chosen: the close date becomes empty, and the salesperson enters a new one.
-2. **Name of the command that removes every record.** The intent asks for this command but does not name it.
-   - Decision: `npm run empty` removes every record, and `npm run dev` then starts Accountable as usual.
-   - Not chosen: one command removes the records and also starts Accountable.
-3. **White text on two brand colors is hard to read.** The usual minimum contrast for text is 4.5:1 (WCAG AA). White on Cerulean measures 3.96:1, and white on Raspberry measures 3.62:1.
-   - Decision: a darker Cerulean, `#0F789B`, and a darker Raspberry, `#C63B5C`, wherever they carry white text or are text themselves. White on each one measures 5.02:1. The brand skill has both.
-   - Not chosen: the exact brand colors, with white text only at 24 px or larger.
-4. **Six stages, but five brand colors.** Raspberry is the fifth color, and it is also the alert color. A stage in Raspberry looks like a late deal.
-   - Decision: the four open stages take Sea Green, Marigold, Coral and Cerulean, in the order the brand gives. Won is Midnight and Lost is Sea Mist. Raspberry marks only late, overdue and delete.
-   - Not chosen: Won is Sea Green, and the open stages take the other colors. This breaks the brand's order.
-5. **What the sales funnel counts.** The intent asks for the value that "reaches each stage", and that has more than one meaning.
-   - Decision: a deal counts in its stage and in every stage before it. A lost deal counts up to its last stage before Lost, so the funnel shows where value drops out. The funnel covers all deals.
-   - Not chosen: only the deals of the last 12 months, or only the deals that are open or won.
-6. **"Within a second" depends on the computer.** The intent does not name one.
-   - Decision: we measure on the project owner's computer, in Chrome, from the click to the finished screen.
-   - The pipeline is the hardest screen, because it can hold 1,000 cards. Each column therefore draws only the cards near the visible area. Chrome's own Find command misses the other cards, but the search on the Deals table finds every deal.
-7. **The drag-and-drop library is quiet.** `@hello-pangea/dnd` fits this board best: it moves cards between columns, it works from the keyboard and it supports long columns. Its last release was in February 2025.
-   - Decision: use it. It supports React 19, and only the pipeline screen depends on it. The build tries it with 1,000 cards before it makes the rest of the screen.
-   - Not chosen: `@dnd-kit/react`, which had a release in December 2026 but has not reached version 1.0.
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see these things at a glance:
 
-The intent is silent on these smaller points, so the spec makes a choice. The project owner can still change any of them:
+- which companies we deal with
+- who our contacts are
+- what is in the sales pipeline
+- what happened last with a customer
+- what we must do next
 
-- A deal's value is in whole dollars.
-- The main contact of a deal can come from any organization.
-- The probability of a won deal is always 100%, and that of a lost deal is always 0%.
-- A new deal goes to the top of its column. So does a deal whose stage changes in the form.
-- The salesperson cannot edit or delete a stage entry in a timeline.
-- The monthly charts cover 12 months, and the current month is the last one.
-- A closed date and the time of an activity cannot be in the future.
+Accountable solves this with a sales CRM for one person, on their own computer. The goal is that a salesperson who starts at the dashboard can answer each of these questions within a minute. Later, Accountable will grow into a full Business OS, including ERP.
+
+Two people use it:
+
+- **The salesperson** works in Accountable every day.
+- **The technical helper** installs the tools once. Only this step needs the internet.
+
+### Not in Accountable
+
+Accountable has none of these today:
+
+- sign-in, user accounts or several users
+- a dark mode, or a layout for phones
+- AI features
+- email, calendar or phone integrations
+- currencies other than US dollars
+- reports beyond the dashboard
+- tags or custom fields
+- a way to change the pipeline stages
+- import or export
 
 ## Terms
 
 - **Open deal**: a deal in New, Qualified, Proposal or Negotiation.
 - **Closed deal**: a deal in Won or Lost.
 - **Late deal**: an open deal whose expected close date is before today. A deal with no expected close date is never late.
-- **Expected revenue**: the value of a deal times its probability of close. For a group of deals, Accountable adds the exact amounts first and rounds the total once.
+- **Expected revenue**: the value of a deal times its probability of close. For a group of deals, Accountable adds the exact amounts first and rounds the total once. A half rounds up.
 - **Follow-up**: an activity with a follow-up date. It is open until the salesperson marks it done.
 - **Overdue follow-up**: an open follow-up whose date is before today.
 - **Stage entry**: the automatic timeline entry for a change of stage.
@@ -55,36 +52,51 @@ The intent is silent on these smaller points, so the spec makes a choice. The pr
 
 - **G1.** Accountable has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Every screen links to all five. The dashboard opens first.
 - **G2.** Accountable saves every change in the database file. The change is still there after a refresh and after a restart.
-- **G3.** If a save fails, the form stays open and keeps its text. A message says what to do next.
-- **G4.** If a value is not valid, a message beside the field says how to correct it. Accountable saves nothing until every field is valid.
+- **G3.** If a save fails, the form stays open and keeps its text. A message says what to do next. Two quick clicks on Save make only one save.
+- **G4.** If a value is not valid, a message beside the field says how to correct it. The first wrong field gets the focus. Accountable saves nothing until every field is valid.
 - **G5.** Each record has its own address, so a refresh stays on the same record. The address of a deleted record shows "This record no longer exists" and a link to its table.
-- **G6.** Money always shows with a dollar sign, such as `$12,500`. Charts can shorten it, such as `$12.5K`. Dates look like `Jan 5, 2027`.
+- **G6.** Money always shows with a dollar sign, such as `$12,500`. Charts can shorten it, such as `$12.5K`. Dates look like `Jan 5, 2027`. A date field shows the date in the format of the computer.
+- **G7.** Every value has a limit:
+
+| Value | Limit |
+|---|---|
+| A name or another short text | 200 characters. The limit of a website includes its `https://`. |
+| Notes, and the description of an activity | 5,000 characters |
+| The value of a deal | Whole dollars, from $0 to $999,999,999 |
+| The probability of an open deal | A whole number, from 0% to 100% |
+| A date | In the years 2000 to 2100 |
+| The closed date of a deal, and the time of an activity | Not in the future |
+
+- **G8.** In a table, a list or a card, a long name ends with an ellipsis after two lines. The page of the record shows all of it.
+- **G9.** Accountable never uses the number of a deleted record again, so an old address cannot open a different record. An address that belongs to no screen opens the dashboard.
+- **G10.** If the backend does not answer, the screen says so and has a Try again button. Records that are already on the screen stay there.
+- **G11.** A browser tab reads its records again when it comes to the front, so two tabs show the same data.
 
 ### Tables
 
 The Organizations, Contacts and Deals sections each open on a table.
 
 - **T1.** A search box filters the rows as the salesperson types. It ignores upper and lower case, and it covers every text column in all the rows.
-- **T2.** A click on a column heading sorts by that column, and a second click reverses the order. An arrow shows the direction. Stages and statuses sort in their own order, not by alphabet. Empty values come last.
-- **T3.** The table shows 50 rows on a page, with the total number of rows that match.
+- **T2.** A click on a column heading sorts by that column, and a second click reverses the order. An arrow shows the direction. Stages and statuses sort in their own order, not by alphabet. Empty values come last in both directions.
+- **T3.** The table shows 50 rows on a page, with the total number of rows that match. A new search, filter or order starts on the first page.
 - **T4.** An Add button opens an empty form. Each row has Edit and Delete buttons. The name in each row opens the record.
 - **T5.** Delete always asks first, and the message says what happens to the linked records (see "Messages").
 
-| Table | Columns | First order |
-|---|---|---|
-| Organizations | Name, Industry, Website, Contacts (count), Deals (count) | Name, A to Z |
-| Contacts | Name, Status, Organization, Job title, Email, Phone | Name, A to Z |
-| Deals | Name, Organization, Main contact, Stage, Value, Probability, Close date | Close date, latest first |
+| Table | Columns | Text columns for the search | First order |
+|---|---|---|---|
+| Organizations | Name, Industry, Website, Contacts (count), Deals (count) | Name, Industry, Website | Name, A to Z |
+| Contacts | Name, Status, Organization, Job title, Email, Phone | All | Name, A to Z |
+| Deals | Name, Organization, Main contact, Stage, Value, Probability, Close date | Name, Organization, Main contact, Stage | Close date, latest first |
 
 ### Organizations
 
-- **O1.** An organization has a name, a website, an industry and notes. Only the name must have a value.
+- **O1.** An organization has a name, a website, an industry and notes. Only the name must have a value. A website starts with `http://` or `https://`, and Accountable adds `https://` when the salesperson leaves it out.
 - **O2.** The organization's page shows its details, its contacts and its deals. Each contact and each deal links to its own page.
 - **O3.** When the salesperson deletes an organization, its contacts and deals stay, with no organization.
 
 ### Contacts
 
-- **C1.** A contact has a name, an email, a phone, a job title, an organization and a status. The name and the status must have a value. A new contact starts as a lead.
+- **C1.** A contact has a name, an email, a phone, a job title, an organization and a status. The name and the status must have a value. The status is Lead, Qualified or Customer. A new contact starts as a lead, so there is no separate list of leads.
 - **C2.** A filter above the table shows all contacts, leads, qualified contacts or customers, each with its count. The filter and the search work together.
 - **C3.** The contact's page shows their details, their organization, the deals where they are the main contact, and their timeline.
 - **C4.** The timeline holds the contact's own activities. It also holds the activities and stage entries of every deal where they are the main contact. Each entry from a deal names the deal and links to it.
@@ -92,25 +104,27 @@ The Organizations, Contacts and Deals sections each open on a table.
 
 ### Deals
 
-- **D1.** A deal has a name, an organization, a main contact, a stage, a value, a probability and a close date. The name, the stage and the value must be there. A value of $0 is valid.
-- **D2.** The close date of an open deal is its expected close date, and the label says "Expected close". The close date of a closed deal is the day it closed, and the label says "Closed".
-- **D3.** A late deal shows the word "Late" in the alert color. The table, the deal's page and the pipeline card all show it.
-- **D4.** The deal's page shows its details, its organization, its main contact and its timeline.
+- **D1.** A deal has a name, an organization, a main contact, a stage, a value, a probability and a close date. The name, the stage and the value must be there. A value of $0 is valid. The main contact can come from any organization.
+- **D2.** The close date of an open deal is its expected close date, and the label says "Expected close". The close date of a closed deal is the day it closed, and the label says "Closed". Accountable keeps both dates and shows one of them.
+- **D3.** A late deal shows the word "Late" in the alert color. The table, the deal's page, the pipeline card and the deal lists on the other pages all show it.
+- **D4.** The deal's page shows its details, its expected revenue, its organization, its main contact and its timeline.
 - **D5.** When the salesperson deletes a deal, Accountable also deletes its activities, follow-ups and stage entries.
 
 **D6.** Every change of stage follows the same rules, on the board and in the edit form:
 
 - The deal takes the usual probability of its new stage.
 - When the deal moves to Won or Lost, its closed date becomes today.
-- When the deal moves back to an open stage, it shows its expected close date again.
-- When the deal moves to Won, its main contact becomes a customer. Nothing changes that status back later.
-- The timeline gains a stage entry, such as "Moved from Proposal to Negotiation".
+- When the deal moves back to an open stage, it shows its expected close date again. If that date has passed, the deal is late until the salesperson sets a new one.
+- When the deal moves to Won, its main contact becomes a customer, and a message says so. Nothing changes that status back later.
+- The timeline gains a stage entry, such as "Moved from Proposal to Negotiation". The salesperson cannot edit or delete it.
 
 The edit form fills in the new probability and the new date when the salesperson chooses a stage. The salesperson can change the date, then or later. They can also change the probability of an open deal.
 
-**D7.** A probability that the salesperson sets by hand stays until the stage changes.
+**D7.** A probability that the salesperson sets by hand stays until the stage changes. A won deal is always 100%, and a lost deal is always 0%.
 
 **D8.** A new deal can start at any stage. A deal that starts at Won or Lost gets today as its closed date. A deal that starts at Won makes its main contact a customer. A new deal has no stage entry, because it has not moved.
+
+**D9.** A contact becomes a customer only at the moment of the win. If a won deal gets another main contact later, the status of that contact stays the same.
 
 | Stage | Usual probability |
 |---|---|
@@ -129,8 +143,10 @@ The edit form fills in the new probability and the new date when the salesperson
 - **P4.** A move to another column follows D6. A move inside a column changes only the order.
 - **P5.** The board shows the total value and the expected revenue of the open deals. Each column shows its count, its total value and its expected revenue.
 - **P6.** The figures change as soon as the card lands. If the save fails, the card and the figures go back, and a message says so.
-- **P7.** Each column has an Add button. It opens the deal form with that stage already chosen.
+- **P7.** Each column has an Add deal button. It opens the deal form with that stage already chosen.
 - **P8.** The keyboard does the same as the mouse. Tab reaches a card and Space picks it up. The arrow keys move it, Space drops it and Escape puts it back.
+- **P9.** A new deal goes to the top of its column. So does a deal whose stage changes in the form.
+- **P10.** Accountable saves quick moves one after the other, in the order that the salesperson made them.
 
 ### Activities and follow-ups
 
@@ -138,13 +154,14 @@ The edit form fills in the new probability and the new date when the salesperson
 - **A2.** An activity has a type, a description, the time it happened and, if wanted, a follow-up date. The time starts as now, and the salesperson can change it.
 - **A3.** Every timeline shows the newest entry first.
 - **A4.** The salesperson can edit and delete an activity, mark its follow-up done and undo that mark. All of this works from the timeline.
+- **A5.** A follow-up in the timeline shows its date, and the word "Overdue" or "Done" when it applies. If the salesperson changes the date of a follow-up, it is open again.
 
 ### Dashboard
 
-- **H1.** Four figures sit at the top: revenue won this month, deals won this month, open pipeline and expected revenue. The first two also show last month's figure.
-- **H2.** A line chart shows the revenue won in each of the last 12 months. A month with no wins shows $0.
+- **H1.** Four figures sit at the top: revenue won this month, deals won this month, open pipeline and expected revenue. The first two also show last month's figure. The third also shows the number of open deals.
+- **H2.** A line chart shows the revenue won in each of the last 12 months. The current month is the last one. A month with no wins shows $0.
 - **H3.** A bar chart shows the number of deals won in each of the same months.
-- **H4.** A funnel shows the value that reaches each stage, from New to Won. An open or won deal counts in its stage and in every stage before it.
+- **H4.** A funnel shows the value that reaches each stage, from New to Won. It covers all deals. An open or won deal counts in its stage and in every stage before it.
 - **H5.** In the funnel, a lost deal counts up to its last stage before Lost, but never in Won. A deal that started at Lost counts only in New. Beside each value, the funnel shows its share of the stage before, in whole percent. If the stage before has no value, the funnel shows no share.
 - **H6.** A follow-up list shows every open follow-up under Overdue, Today or Upcoming, with the earliest date first. Each one links to its contact or deal, and the salesperson can mark it done there.
 - **H7.** A recent activity list shows the latest 10 activities and stage entries. Each one links to its contact or deal.
@@ -154,23 +171,23 @@ The edit form fills in the new probability and the new date when the salesperson
 ### Sample data and own data
 
 - **S1.** When the database file is new, Accountable fills it with sample data. An empty database stays empty at the next start.
-- **S2.** The sample data has about 24 organizations in at least eight industries, 60 contacts, 50 deals and 150 activities.
+- **S2.** The sample data has 25 organizations in 15 industries, 60 contacts, 50 deals and 150 activities.
 - **S3.** The sample covers every status and every stage. It has a won deal in every month that the charts show. It also has deals lost over those months, and open deals that close in the months ahead.
-- **S4.** The sample has at least three late deals, three overdue follow-ups and three follow-ups due in the next seven days.
-- **S5.** All sample dates count from the day that Accountable creates the data. The people and companies do not exist. Their email and website addresses use reserved names such as `example.com`, so no message reaches a real person.
-- **S6.** `npm run seed` replaces all data with the sample data. `npm run empty` removes every record.
+- **S4.** The sample has three late deals, four overdue follow-ups, two follow-ups due today and five due later.
+- **S5.** All sample dates count from the day that Accountable creates the data. The people and companies do not exist. Their email and website addresses use names under `example.com`, so no message reaches a real person.
+- **S6.** `npm run seed` replaces all data with the sample data. `npm run empty` removes every record, and `npm run dev` then starts Accountable with no records.
 - **S7.** Both commands first say how many records they delete, and that they keep no copy. They continue only when the person types `yes`. Any other answer changes nothing.
 - **S8.** Both commands also work while Accountable runs. After a refresh, the browser shows the new data.
 
 ### Speed, access and safety
 
-- **Q1.** With 1,000 organizations, 1,000 contacts and 1,000 deals, every screen opens and every search finishes within one second.
-- **Q2.** Every action works from the keyboard. The focused control always has a visible outline. A dialog keeps the focus inside, and it returns the focus when it closes.
+- **Q1.** With 1,000 organizations, 1,000 contacts and 1,000 deals, every screen opens and every search finishes within one second. We measure this on the computer of the project owner, in Chrome, from the click to the finished screen.
+- **Q2.** Every action works from the keyboard. The focused control always has a visible outline. A dialog keeps the focus inside. When it closes, the focus returns to the control that opened it. If that control no longer exists, the focus goes to the screen.
 - **Q3.** All text has a contrast of at least 4.5:1. Color never carries a meaning alone.
 - **Q4.** Only the computer that runs Accountable can open it. Other devices and other websites cannot reach the data.
 - **Q5.** After the first-time setup, Accountable works with no internet connection. It sends no request to any other computer.
 - **Q6.** No screen causes an error in the browser console.
-- **Q7.** Accountable runs on Mac, Linux and Windows. Google Chrome is the supported browser.
+- **Q7.** The commands and the code suit Mac, Linux and Windows, but we have tested Accountable only on a Mac. Google Chrome is the supported browser.
 
 ## Design
 
@@ -181,9 +198,7 @@ The edit form fills in the new probability and the new date when the salesperson
 - **Frontend**, port 5173: the React app. The salesperson opens `http://localhost:5173`. It passes every `/api` request to the backend.
 - **Backend**, port 8000: the FastAPI app. It owns every rule in this document and the database file, `data/accountable.db`.
 
-If a port is in use, the command stops and names the port. The setting `ACCOUNTABLE_DB` names a different database file, and the tests use it.
-
-The technical helper runs `npm install` and `uv sync` once. `docs/STATUS.md` lists the setup, the commands and the address.
+If a port is in use, the command stops and names the port. If one program stops, the other stops too. The setting `ACCOUNTABLE_DB` names a different database file, and the tests use it.
 
 ### Libraries
 
@@ -192,7 +207,8 @@ The technical helper runs `npm install` and `uv sync` once. `docs/STATUS.md` lis
 | Pages and addresses | React Router |
 | Data from the backend | TanStack Query |
 | Tables | TanStack Table |
-| Charts | Recharts |
+| Line chart and bar chart | Recharts |
+| Funnel | Our own SVG drawing, because no chart library draws this shape |
 | Drag and drop | `@hello-pangea/dnd`, with `react-virtuoso` for long columns |
 | Dialogs, menus, pickers and messages | shadcn/ui with Tailwind CSS |
 | Dates | The date fields that Chrome already has |
@@ -200,7 +216,9 @@ The technical helper runs `npm install` and `uv sync` once. `docs/STATUS.md` lis
 | Fonts | Fontsource packages of the three brand fonts |
 | Two programs from one command | `concurrently` |
 
-The brand loads its fonts from Google Fonts, but Accountable must work with no internet connection. The Fontsource packages hold the same fonts, and Accountable serves them itself.
+- The brand loads its fonts from Google Fonts, but Accountable must work with no internet connection (Q5). The Fontsource packages hold the same fonts, and Accountable serves them itself.
+- `@hello-pangea/dnd` moves cards between columns, works from the keyboard and supports long columns. Its last release was in February 2025, so only `frontend/src/pages/pipeline/Board.tsx` depends on it.
+- A column of the board draws only the cards near the visible area, because it can hold 1,000 cards. Chrome's own Find command misses the other cards, but the search on the Deals table finds every deal.
 
 ### Data
 
@@ -223,7 +241,7 @@ The database itself protects these rules:
 
 SQLite ignores links between tables until each connection turns them on. Python 3.12 has a setting for this, `Connection.setconfig`, so the code needs no raw SQL.
 
-The backend creates the tables when the database file is new. A tool for changes to the tables comes with the first change that needs one.
+The backend creates the tables and the sample data in one transaction when the database file is new. Accountable has no tool that changes the tables of a saved database. The first change to a table must add one.
 
 ### Backend
 
@@ -239,11 +257,13 @@ All addresses start with `/api`, and all data is JSON.
 | `GET` `/dashboard` | Every figure and list on the dashboard |
 
 - One function makes every change of stage (D6). The board, the form and a new deal all use it, so the rules cannot differ.
-- Each request makes all its changes in one transaction. If one part fails, nothing changes.
-- The record that `GET` returns includes the counts that the delete message needs.
+- Each request makes all its changes in one transaction. If one part fails, nothing changes. The backend handles one transaction at a time, because SQLite can refuse one that reads first and then writes.
+- A `GET` of one record includes the counts that the delete message needs.
+- A save or a move of a deal returns the deal and `new_customer`. This is the name of the contact who has just become a customer.
 - A move names the card below the new place, or none for the end of the column. The backend then numbers the cards of that column again.
-- A request with a wrong value gets status 422, with a message for each field. A record that does not exist gets status 404.
+- A request with a wrong value gets status 422, with a message for each field. A record that does not exist gets status 404. So does a move above a card that has left the column.
 - The backend answers only requests to `localhost` or `127.0.0.1`. It gives no other website permission to read its data, and it accepts a change only as JSON. A form on another website therefore cannot change the data.
+- FastAPI's own documentation pages are off, because they load files from the internet.
 
 ### Frontend
 
@@ -257,20 +277,21 @@ All addresses start with `/api`, and all data is JSON.
 
 - Each table loads all its rows once. Search, filter and sort then run in the browser, so they need no request.
 - One form serves both Add and Edit for each kind of record. It opens in a dialog. A click outside the dialog does not close it.
-- The organization and contact pickers have a search, because a list can hold 1,000 names.
-- The board moves the card first and saves it after. All figures on the board come from the cards in the browser.
-- A website becomes a link only when it starts with `http://` or `https://`. Accountable adds `https://` when the salesperson leaves it out.
-- While data loads, the screen keeps its layout. If the backend does not answer, the screen says so and has a Try again button.
+- The organization and contact pickers have a search, because a list can hold 1,000 names. A picker shows the first 50 matches in alphabetical order, and says how many more there are. The contact picker also shows and searches the organization of each contact.
+- The value field accepts a dollar sign and commas, and the probability field accepts a percent sign.
+- The board moves the card first and saves it after. All figures on the board come from the cards in the browser. `moveCard` in `frontend/src/lib/deals.ts` holds the only copy of the D6 rules in the frontend.
+- A website is a link that opens in a new tab. An email address and a phone number are plain text.
+- While data loads, the screen shows an empty panel in place of the records.
 
 ### Look
 
-The brand skill, `.claude/skills/brand/`, sets the look. This section says how the MVP uses it.
+Accountable looks sharp, modern and professional, and the dashboard is its showpiece. The brand skill, `.claude/skills/brand/`, sets the look. This section says how Accountable uses it.
 
 **Type**
 
 - Instrument Sans: headings, labels and text.
-- JetBrains Mono: money, percentages, counts and dates.
-- Instrument Serif: one accent on the dashboard, and the first line of an empty screen. Nowhere else.
+- JetBrains Mono: money, percentages, counts, dates and phone numbers.
+- Instrument Serif: the sentence on the dashboard, and the first line of a message that fills a screen or a timeline. Nowhere else.
 - No text is smaller than 12 px. Body text is 14 px or larger.
 
 **Color**
@@ -285,8 +306,11 @@ The brand skill, `.claude/skills/brand/`, sets the look. This section says how t
 | Lost | Sea Mist `#CDD8DB` | Midnight | 8.30:1 |
 | Late, overdue and delete | Dark Raspberry `#C63B5C` | White | 5.02:1 |
 
+- The open stages take the first four brand colors in the brand's order. Raspberry is the alert color, so no stage has it. It marks only late, overdue, delete and errors.
+- White on the brand's Cerulean measures 3.96:1, and white on its Raspberry measures 3.62:1. Accountable uses the dark form of both, because text needs 4.5:1 (Q3).
 - Text is Midnight. Secondary text is `#456672`, which measures 5.58:1 on the page background.
 - A link is Dark Cerulean. Late and overdue words without a fill are Dark Raspberry. Both measure 4.54:1 on the page background.
+- A link in a dashboard list or in a timeline also has an underline. In a table row, on a card and in a list of contacts or deals, the name of the record is bold Midnight.
 - The contact statuses take the first three colors in order: lead, qualified, customer.
 - A badge, a bar and a column heading always show the name beside the color.
 
@@ -304,17 +328,9 @@ The brand skill, `.claude/skills/brand/`, sets the look. This section says how t
 
 - The smallest window is 1280 by 720 px.
 
-### Chosen mockup
+### Screens
 
-The project owner looked at mockups A, B and C, and then asked for a mix of A and B. `docs/mockups/d-combined.html` is the result, and the app follows it. The screenshots `d-combined-dashboard.png` and `d-combined-pipeline.png` are beside it. If the mockup and this document differ, this document is right.
-
-| Mockup | What the project owner said | What we took |
-|---|---|---|
-| A, Flow | The funnel is too fancy, and the rest is good. The pipeline looks good, but its columns are not clearly separate. | The dashboard layout, the colored column headings and the cards |
-| B, Desk | The navigation is great. The columns in the pipeline are clearer. | The sidebar and the separate columns |
-| C, Rings | Nothing great about it. | Nothing |
-
-The first funnel in the mix had bars that started at the same line. The project owner said that it must be simple and clear, and must show how the funnel shrinks at each step. We drew it again, and the last version follows a picture that the project owner sent.
+The dashboard and the pipeline follow the mockup `docs/mockups/d-combined.html`. The screenshots `d-combined-dashboard.png` and `d-combined-pipeline.png` are beside it. If the mockup and this document differ, this document is right.
 
 **Navigation**
 
@@ -323,7 +339,7 @@ The first funnel in the mix had bars that started at the same line. The project 
 
 **Dashboard**, from top to bottom:
 
-1. One sentence in Instrument Serif, with the four figures beside it. The sentence says how many follow-ups are overdue and how many are due today. If there are none, it says "No follow-ups are overdue or due today."
+1. One sentence in Instrument Serif, with the four figures beside it. The sentence says how many follow-ups are overdue and how many are due today. It writes the numbers from one to nine as words. If there are none, it says "No follow-ups are overdue or due today."
 2. The funnel, across the full width. Its title is "Sales funnel", and a short note on the right says what the figures show.
    - The shape has five steps, from New at the top to Won at the bottom. The top edge of a step is in proportion to its value.
    - The sides of a step slope toward the next one, and only a thin white line separates them. Won becomes narrower too, but only for the shape.
@@ -331,9 +347,15 @@ The first funnel in the mix had bars that started at the same line. The project 
    - A dotted line leads from each step to its value and its share on the right.
    - If a step is too narrow for its name, the name stands to the right of the step.
 3. The line chart of revenue won, and the narrower bar chart of deals won.
-4. Recent activity, and the follow-up list under the bar chart.
+4. Recent activity, and the follow-up list under the bar chart. The list leaves out a group that has no follow-ups.
 
 - The line chart shows the value of each month under the name of the month. A dashed line leads to the current month, because the month is not over.
+
+**Record pages**
+
+- A link to the table, the name, and the Edit and Delete buttons stand at the top. A contact also shows a status badge, and a deal shows a stage badge.
+- The details are in a narrow panel on the left, and the deals of a contact stand under them. A detail with no value says "Not set".
+- The wide side holds the timeline of a contact or a deal. On the page of an organization, it holds the contacts and the deals.
 
 **Pipeline**
 
@@ -352,7 +374,7 @@ The words are plain and short, with no exclamation marks. An empty screen says w
 | Organizations | No organizations yet. Add the first company you do business with. | Add organization |
 | Contacts | No contacts yet. Add the first person you deal with. | Add contact |
 | Deals | No deals yet. Add your first potential sale. | Add deal |
-| Pipeline | No deals yet. Add a deal in any column. | Add deal |
+| Pipeline, above the empty columns | No deals yet. Add a deal in any column. | Add deal |
 | Timeline | Nothing logged yet. Add a note, a call or an email. | Log activity |
 | A search with no match | No contacts match "priya". | Clear search |
 
@@ -365,21 +387,12 @@ A delete message names the record and the result. It leaves out a count of zero:
 
 When a won deal changes its contact, a message says so: "Deal won. Priya Shah is now a customer."
 
-## Not in the MVP
+A failure says what to do next:
 
-The last constraint in `docs/intent.md` lists what is out of scope, such as sign-in, dark mode, and import or export.
-
-## Trace to the success criteria
-
-| Criterion in `docs/intent.md` | Requirements |
+| Failure | Message |
 |---|---|
-| 1. Start with one command | G1, Q7, S1 to S5, Parts |
-| 2. Add, search, sort, edit, delete, keep, reset | G2 to G5, T1 to T5, O1, O3, C1, C5, D1, D2, D5, S6 to S8 |
-| 3. Filter contacts, show linked records | C2, C3, O2, D4 |
-| 4. Pipeline | P1 to P8, D3, D6 to D8 |
-| 5. Timelines and follow-ups | A1 to A4, C4, D6, H6, H7 |
-| 6. Dashboard figures match the data | H1 to H7, H9 |
-| 7. Sharp, modern, on brand | Look, Chosen mockup, G6, H2 to H4 |
-| 8. Each question answered within a minute | G1, C4, H1 to H7 |
-| 9. Speed, keyboard, contrast, access | Q1 to Q5, P8, H8 |
-| 10. Checked in a real browser | Q6, and the Proof section of `docs/plan.md` |
+| The backend does not answer | Accountable does not answer. Check that it is running, then try again. |
+| The backend has an error | Accountable could not do this. Nothing changed. Try again. If it fails again, restart Accountable. |
+| The backend refuses a value | Nothing was saved. Correct the marked fields. |
+| The record is gone | This record no longer exists. Refresh the page to see the current records. |
+| A card lands above a card that has left the column | The cards have changed. Nothing moved. |
