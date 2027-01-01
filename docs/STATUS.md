@@ -4,6 +4,7 @@ The MVP works, and it covers all ten phases of `docs/changes/mvp/plan.md`. The p
 
 - `docs/spec.md` describes the whole product as it is today.
 - `docs/changes/` has a folder for each change, with its intent and its plan. `docs/changes/mvp/` holds those of the MVP.
+- `docs/STANDARDS.md` holds the coding guidelines. Each review checks the change against them.
 - `docs/mockups/` holds four mockups. The app follows `d-combined.html`.
 - The dashboard and the pipeline match that mockup, except in two places where `docs/spec.md` decides. Links in the dashboard lists are blue with an underline, and the revenue chart shows `$14.2K` and not `$14K`.
 
