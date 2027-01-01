@@ -61,6 +61,8 @@ test("a late deal says so in the table, on its page and on its card", async ({ p
   await expect(row(page, "Clinic move").getByText("Late", { exact: true })).toBeVisible();
   await expect(row(page, "Fleet tablets").getByText("Late", { exact: true })).toBeHidden();
   await page.getByRole("link", { name: "Clinic move" }).click();
+  // The table also shows "Late", so the test waits for the page of the deal.
+  await expect(page.getByRole("heading", { level: 1, name: "Clinic move" })).toBeVisible();
   await expect(page.getByText("Late", { exact: true })).toBeVisible();
   await expect(page.getByText("Expected close")).toBeVisible();
   await page.goto("/pipeline");

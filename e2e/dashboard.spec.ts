@@ -18,6 +18,8 @@ test("the open pipeline and the expected revenue are the same as on the pipeline
   await expect(figure(page, "Open pipeline")).toHaveText(/^\$\d/);
   const values = [await figure(page, "Open pipeline").innerText(), await figure(page, "Expected revenue").innerText()];
   await page.getByRole("link", { name: "Pipeline", exact: true }).click();
+  // The dashboard has the same figures, so the test waits for the pipeline.
+  await expect(page.getByRole("heading", { level: 1, name: "Pipeline" })).toBeVisible();
   await expect(figure(page, "Open pipeline")).toHaveText(values[0]);
   await expect(figure(page, "Expected revenue")).toHaveText(values[1]);
 });

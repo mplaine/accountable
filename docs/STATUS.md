@@ -34,7 +34,7 @@ If port 5173 or port 8000 is in use, the command stops and names the port.
 
 `seed` and `empty` count the records first, and they continue only if you type `yes`. They keep no copy of the records. Both commands work while Accountable runs. Refresh the page to see the result.
 
-`npm test` takes about one minute. It uses its own databases in the temporary folder of the computer, so it never changes your data. It also works while Accountable runs, because it uses ports 5183 to 5185 and 8010 to 8012.
+`npm test` takes about one minute. It also fails if someone leaves a `test.only` in a test file, because that would hide the other tests. It uses its own databases in the temporary folder of the computer, so it never changes your data. It also works while Accountable runs, because it uses ports 5183 to 5185 and 8010 to 8012.
 
 Set `ACCOUNTABLE_DB` to the path of a file if you want another database.
 

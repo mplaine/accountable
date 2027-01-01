@@ -23,5 +23,6 @@ export default defineConfig({
       "/api": { target: process.env.ACCOUNTABLE_API ?? "http://127.0.0.1:8000", changeOrigin: false },
     },
   },
-  test: { include: ["src/**/*.test.ts"] },
+  // A forgotten `test.only` fails the run, because it would hide the other tests.
+  test: { allowOnly: false },
 });

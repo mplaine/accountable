@@ -15,6 +15,8 @@ export default defineConfig({
   outputDir: "../test-results",
   workers: WORKERS,
   fullyParallel: true,
+  // A forgotten `test.only` fails the run, because it would hide the other tests.
+  forbidOnly: true,
   reporter: "list",
   timeout: 30_000,
   expect: { timeout: 5_000 },
