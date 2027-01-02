@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-sea-green font-semibold text-midnight hover:bg-sea-green/85",
-        destructive: "bg-raspberry font-semibold text-white hover:bg-raspberry/90",
+        destructive: "bg-raspberry font-semibold text-white hover:bg-raspberry-hover",
         secondary: "bg-page text-ink hover:bg-hover",
         ghost: "text-ink hover:bg-page",
         link: "link",

@@ -14,6 +14,8 @@
   /* The dark forms of Cerulean and Raspberry. Both are readable as text and under white text. */
   --color-cerulean: #0f789b;
   --color-raspberry: #c63b5c;
+  /* The Delete button under the mouse. It is darker, so white text stays readable. */
+  --color-raspberry-hover: #b23553;
   --color-midnight: #073b4c;
   --color-sea-mist: #cdd8db;
   --color-gray: #456672;

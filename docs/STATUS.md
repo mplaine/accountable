@@ -101,6 +101,8 @@ We reviewed the `dark-mode` branch on January 2, 2027. We found no problem in th
 | `docs/spec.md` did not give the colors of the contact filter, the marked option of a list, the secondary button under the mouse, the outline of a field and the dotted lines of the funnel. | Nit | Fixed |
 | This file said that we had not reviewed the branch yet. | Nit | Fixed |
 
+The work on dark mode also showed an older problem. In light mode, white on a Delete button under the mouse measured only 4.28:1 (Q3). It now measures 5.95:1 in both modes, and the contrast tests check it.
+
 ## Speed
 
 We measured the app with 1,000 organizations, 1,000 contacts and 1,000 deals, on the Mac of the project owner. The slowest screen opened in 0.35 seconds, and the slowest search took 0.06 seconds. `e2e/speed.spec.ts` measures both again in each test run.

@@ -283,6 +283,8 @@ for (const mode of ["light", "dark"] as const) {
     await page.getByRole("button", { name: "Delete Clinic move" }).click();
     await expect(page.getByRole("alertdialog")).toBeVisible();
     await check(page, "Delete", "[role=alertdialog]");
+    await page.getByRole("button", { name: "Delete", exact: true }).hover();
+    await check(page, "Delete under the mouse", "[role=alertdialog]");
     await expectMode(page, mode);
   });
 }

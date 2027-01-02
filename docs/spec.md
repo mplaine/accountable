@@ -313,6 +313,7 @@ Accountable looks sharp, modern and professional, and the dashboard is its showp
 | Lost, in light mode | Sea Mist `#CDD8DB` | Midnight | 8.30:1 |
 | Lost, in dark mode | Gray `#456672` | White | 6.18:1 |
 | Late, overdue and delete | Dark Raspberry `#C63B5C` | White | 5.02:1 |
+| Delete button under the mouse | A darker Raspberry, `#B23553` | White | 5.95:1 |
 
 - Only the fills of Won and Lost change with the mode. Won has the color of the text in both modes, because Midnight measures only 1.74:1 on a black panel. Every other fill stays the same.
 - The open stages take the first four brand colors in the brand's order. Raspberry is the alert color, so no stage has it. It marks only late, overdue, delete and errors.
