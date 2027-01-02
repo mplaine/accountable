@@ -339,13 +339,17 @@ Words without a fill have these colors. The table gives the contrast on the page
 |---|---|---|
 | Page background | `#F0F4F5` | `#04232E` |
 | Panels, cards, dialogs, open lists and messages | White | Black |
-| Columns of the pipeline | `#E1E9EB` | Midnight `#073B4C` |
+| Columns of the pipeline, the contact filter, and the marked option of an open list | `#E1E9EB` | Midnight `#073B4C` |
+| Secondary button under the mouse | Sea Mist `#CDD8DB` | Midnight `#073B4C` |
+| Outline of a field | `#7A929B` | `#7A929B` |
+| Dotted lines of the funnel | `#A9BABF` | Gray `#456672` |
 | Thin outline of an open list or a message | Sea Mist `#CDD8DB` | Gray `#456672` |
 | Thin outline of a dialog or a dragged card | None | Gray `#456672` |
 
 - Panels, cards and dialogs have rounded corners. Panels and cards have no outline, except a dragged card in dark mode.
 - An open list or a message can lie over a panel of the same color. A thin outline therefore marks its edge.
 - In dark mode, a dialog and a dragged card also have a thin outline. A black dialog can lie over a black panel, and a black card can pass over other black cards. In light mode, they have none.
+- The outline of a field with a wrong value has the alert color of the mode.
 - Space separates panels. A panel has no border on one edge, and the page has no line at the top.
 - Fills are flat, in the charts too.
 - The date fields and the scroll bars of Chrome follow the mode.

@@ -56,7 +56,7 @@ The toggle at the bottom of the sidebar changes the mode. Light mode is the defa
 - `e2e/mode.spec.ts` tests the toggle, the memory, the first frame and the dark colors. `e2e/quality.spec.ts` measures the contrast in both modes.
 - `docs/changes/dark-mode/` has screenshots of the dashboard and the pipeline in both modes.
 
-On January 2, 2027, we compared 27 screenshots of light mode with the same screenshots of `main`. Only the toggle was different. We have not reviewed the `dark-mode` branch against `docs/REVIEW.md` yet.
+On January 2, 2027, we compared 27 screenshots of light mode with the same screenshots of `main`. Only the toggle was different. On the same day, we reviewed the `dark-mode` branch against `docs/REVIEW.md`. The review found nothing Important. It found two nits in the docs, and we corrected both.
 
 ## Limits
 
