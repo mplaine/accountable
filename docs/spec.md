@@ -26,7 +26,8 @@ Two people use it:
 Accountable has none of these today:
 
 - sign-in, user accounts or several users
-- a dark mode, or a layout for phones
+- a layout for phones
+- a mode that follows the light or dark setting of the device
 - AI features
 - email, calendar or phone integrations
 - currencies other than US dollars
@@ -44,6 +45,7 @@ Accountable has none of these today:
 - **Follow-up**: an activity with a follow-up date. It is open until the salesperson marks it done.
 - **Overdue follow-up**: an open follow-up whose date is before today.
 - **Stage entry**: the automatic timeline entry for a change of stage.
+- **Mode**: the look of Accountable, light or dark.
 - **Today**: the local date of the computer that runs Accountable.
 
 ## Requirements
@@ -51,7 +53,7 @@ Accountable has none of these today:
 ### General
 
 - **G1.** Accountable has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Every screen links to all five. The dashboard opens first.
-- **G2.** Accountable saves every change in the database file. The change is still there after a refresh and after a restart.
+- **G2.** Accountable saves every change in the database file, except a change of the mode (G13). The change is still there after a refresh and after a restart.
 - **G3.** If a save fails, the form stays open and keeps its text. A message says what to do next. Two quick clicks on Save make only one save.
 - **G4.** If a value is not valid, a message beside the field says how to correct it. The first wrong field gets the focus. Accountable saves nothing until every field is valid.
 - **G5.** Each record has its own address, so a refresh stays on the same record. The address of a deleted record shows "This record no longer exists" and a link to its table.
@@ -71,6 +73,8 @@ Accountable has none of these today:
 - **G9.** Accountable never uses the number of a deleted record again, so an old address cannot open a different record. An address that belongs to no screen opens the dashboard.
 - **G10.** If the backend does not answer, the screen says so and has a Try again button. Records that are already on the screen stay there.
 - **G11.** A browser tab reads its records again when it comes to the front, so two tabs show the same data.
+- **G12.** Accountable has a light mode and a dark mode, and light mode is the default. A toggle on every screen changes the mode at once. The charts, the dialogs and the messages follow the mode too.
+- **G13.** The browser remembers the mode. The mode is still there after a refresh and after a restart. The screen never shows the other mode first. A different browser starts in light mode, and so does a browser after someone clears its data. Another tab that is already open shows the new mode after a refresh.
 
 ### Tables
 
@@ -175,7 +179,7 @@ The edit form fills in the new probability and the new date when the salesperson
 - **S3.** The sample covers every status and every stage. It has a won deal in every month that the charts show. It also has deals lost over those months, and open deals that close in the months ahead.
 - **S4.** The sample has three late deals, four overdue follow-ups, two follow-ups due today and five due later.
 - **S5.** All sample dates count from the day that Accountable creates the data. The people and companies do not exist. Their email and website addresses use names under `example.com`, so no message reaches a real person.
-- **S6.** `npm run seed` replaces all data with the sample data. `npm run empty` removes every record, and `npm run dev` then starts Accountable with no records.
+- **S6.** `npm run seed` replaces all data with the sample data. `npm run empty` removes every record, and `npm run dev` then starts Accountable with no records. Neither command changes the mode.
 - **S7.** Both commands first say how many records they delete, and that they keep no copy. They continue only when the person types `yes`. Any other answer changes nothing.
 - **S8.** Both commands also work while Accountable runs. After a refresh, the browser shows the new data.
 
@@ -183,7 +187,7 @@ The edit form fills in the new probability and the new date when the salesperson
 
 - **Q1.** With 1,000 organizations, 1,000 contacts and 1,000 deals, every screen opens and every search finishes within one second. We measure this on the computer of the project owner, in Chrome, from the click to the finished screen.
 - **Q2.** Every action works from the keyboard. The focused control always has a visible outline. A dialog keeps the focus inside. When it closes, the focus returns to the control that opened it. If that control no longer exists, the focus goes to the screen.
-- **Q3.** All text has a contrast of at least 4.5:1. Color never carries a meaning alone.
+- **Q3.** In both modes, all text has a contrast of at least 4.5:1. Color never carries a meaning alone.
 - **Q4.** Only the computer that runs Accountable can open it. Other devices and other websites cannot reach the data.
 - **Q5.** After the first-time setup, Accountable works with no internet connection. It sends no request to any other computer.
 - **Q6.** No screen causes an error in the browser console.
@@ -282,6 +286,8 @@ All addresses start with `/api`, and all data is JSON.
 - The board moves the card first and saves it after. All figures on the board come from the cards in the browser. `moveCard` in `frontend/src/lib/deals.ts` holds the only copy of the D6 rules in the frontend.
 - A website is a link that opens in a new tab. An email address and a phone number are plain text.
 - While data loads, the screen shows an empty panel in place of the records.
+- `frontend/src/index.css` holds every color as a token, and a token can have a value for each mode. No other file of the frontend holds a color value, except the icon of the browser tab.
+- The browser keeps the mode in its local storage. The backend does not know the mode.
 
 ### Look
 
@@ -302,23 +308,47 @@ Accountable looks sharp, modern and professional, and the dashboard is its showp
 | Qualified | Marigold `#FFC145` | Midnight | 7.46:1 |
 | Proposal | Coral `#F78C6B` | Midnight | 5.13:1 |
 | Negotiation | Dark Cerulean `#0F789B` | White | 5.02:1 |
-| Won, and the charts of won deals | Midnight `#073B4C` | White | 12.08:1 |
-| Lost | Sea Mist `#CDD8DB` | Midnight | 8.30:1 |
+| Won, and the charts of won deals, in light mode | Midnight `#073B4C` | White | 12.08:1 |
+| Won, and the charts of won deals, in dark mode | Sea Mist `#CDD8DB` | Midnight | 8.30:1 |
+| Lost, in light mode | Sea Mist `#CDD8DB` | Midnight | 8.30:1 |
+| Lost, in dark mode | Gray `#456672` | White | 6.18:1 |
 | Late, overdue and delete | Dark Raspberry `#C63B5C` | White | 5.02:1 |
 
+- Only the fills of Won and Lost change with the mode. Won has the color of the text in both modes, because Midnight measures only 1.74:1 on a black panel. Every other fill stays the same.
 - The open stages take the first four brand colors in the brand's order. Raspberry is the alert color, so no stage has it. It marks only late, overdue, delete and errors.
-- White on the brand's Cerulean measures 3.96:1, and white on its Raspberry measures 3.62:1. Accountable uses the dark form of both, because text needs 4.5:1 (Q3).
-- Text is Midnight. Secondary text is `#456672`, which measures 5.58:1 on the page background.
-- A link is Dark Cerulean. Late and overdue words without a fill are Dark Raspberry. Both measure 4.54:1 on the page background.
-- A link in a dashboard list or in a timeline also has an underline. In a table row, on a card and in a list of contacts or deals, the name of the record is bold Midnight.
+- White on the brand's Cerulean measures 3.96:1, and white on its Raspberry measures 3.62:1. Under white text, and as words in light mode, Accountable uses the dark form of both, because text needs 4.5:1 (Q3).
+- A link in a dashboard list or in a timeline also has an underline. In a table row, on a card and in a list of contacts or deals, the name of the record is bold. It has the color of the text.
 - The contact statuses take the first three colors in order: lead, qualified, customer.
 - A badge, a bar and a column heading always show the name beside the color.
 
+Words without a fill have these colors. The table gives the contrast on the page background, and a panel gives more in both modes.
+
+| Words | Light mode | Contrast | Dark mode | Contrast |
+|---|---|---|---|---|
+| Text | Midnight `#073B4C` | 10.91:1 | Sea Mist `#CDD8DB` | 11.24:1 |
+| Secondary text | `#456672` | 5.58:1 | `#92A9B0` | 6.63:1 |
+| Link | Dark Cerulean `#0F789B` | 4.54:1 | `#58ADC9` | 6.41:1 |
+| Late, overdue and error | Dark Raspberry `#C63B5C` | 4.54:1 | Raspberry `#EF476F` | 4.51:1 |
+
+- In dark mode, a link is a lighter shade of the brand's Cerulean, which measures only 4.13:1 on the page background. Secondary text is a mix of Sea Mist and Midnight.
+- The outline of the focused control has the color of the text.
+
 **Surfaces**
 
-- The page background is `#F0F4F5`. Panels, cards and dialogs are white and rounded, with no outline.
+| Surface | Light mode | Dark mode |
+|---|---|---|
+| Page background | `#F0F4F5` | `#04232E` |
+| Panels, cards, dialogs, open lists and messages | White | Black |
+| Columns of the pipeline | `#E1E9EB` | Midnight `#073B4C` |
+| Thin outline of an open list or a message | Sea Mist `#CDD8DB` | Gray `#456672` |
+| Thin outline of a dialog | None | Gray `#456672` |
+
+- Panels, cards and dialogs have rounded corners. Panels and cards have no outline.
+- An open list or a message can lie over a panel of the same color. A thin outline therefore marks its edge.
+- In dark mode, a dialog also has a thin outline, because a black dialog can lie over a black panel. In light mode, it has none.
 - Space separates panels. A panel has no border on one edge, and the page has no line at the top.
 - Fills are flat, in the charts too.
+- The date fields and the scroll bars of Chrome follow the mode.
 
 **Motion**
 
@@ -330,19 +360,20 @@ Accountable looks sharp, modern and professional, and the dashboard is its showp
 
 ### Screens
 
-The dashboard and the pipeline follow the mockup `docs/mockups/d-combined.html`. The screenshots `d-combined-dashboard.png` and `d-combined-pipeline.png` are beside it. If the mockup and this document differ, this document is right.
+The dashboard and the pipeline follow the mockup `docs/mockups/d-combined.html`. The screenshots `d-combined-dashboard.png` and `d-combined-pipeline.png` are beside it. The mockup shows only light mode. If the mockup and this document differ, this document is right.
 
 **Navigation**
 
-- A sidebar on the left, 196 px wide, holds the name Accountable and the five sections. Each section has an icon and a label.
-- The current section has a white background and bold text. The sidebar stays in place when the page scrolls.
+- A sidebar on the left, 196 px wide, holds the name Accountable, the five sections and the mode toggle. Each section has an icon and a label.
+- The current section has the background of a panel, and bold text. The sidebar stays in place when the page scrolls.
+- The mode toggle is at the bottom of the sidebar. It has an icon and a label, in the style of a section. The label names the mode that a click turns on. Light mode shows a moon and "Dark mode". Dark mode shows a sun and "Light mode".
 
 **Dashboard**, from top to bottom:
 
 1. One sentence in Instrument Serif, with the four figures beside it. The sentence says how many follow-ups are overdue and how many are due today. It writes the numbers from one to nine as words. If there are none, it says "No follow-ups are overdue or due today."
 2. The funnel, across the full width. Its title is "Sales funnel", and a short note on the right says what the figures show.
    - The shape has five steps, from New at the top to Won at the bottom. The top edge of a step is in proportion to its value.
-   - The sides of a step slope toward the next one, and only a thin white line separates them. Won becomes narrower too, but only for the shape.
+   - The sides of a step slope toward the next one. Only a thin line in the color of the panel separates the steps. Won becomes narrower too, but only for the shape.
    - Each step has one flat color and slightly rounded corners. Its name is in the middle of it.
    - A dotted line leads from each step to its value and its share on the right.
    - If a step is too narrow for its name, the name stands to the right of the step.
@@ -359,7 +390,7 @@ The dashboard and the pipeline follow the mockup `docs/mockups/d-combined.html`.
 
 **Pipeline**
 
-- Each column is a rounded area in `#E1E9EB`, with 8 px of space between the columns. Its cards stay inside it.
+- Each column is a rounded area in the color for columns (see "Surfaces"), with 8 px of space between the columns. Its cards stay inside it.
 - The heading fills the top of the column with the stage color. It shows the name, the count, the total value and the expected revenue.
 - An Add deal button stands under the heading. The heading and the button stay in place when the cards scroll.
 - A card shows the name, the organization, and then the value and the close date on one line. "Late" stands beside the organization, or under it in a narrow column.
