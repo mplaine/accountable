@@ -1,9 +1,9 @@
 # Status
 
-The MVP works, and it covers all ten phases of `docs/changes/mvp/plan.md`. The project owner now uses the app and decides whether it is ready.
+The MVP works, and it covers all ten phases of `docs/changes/mvp/plan.md`.
 
 - `docs/spec.md` describes the whole product as it is today.
-- `docs/changes/` has a folder for each change, with its intent and its plan. `docs/changes/mvp/` holds those of the MVP, and `docs/changes/harness/` holds those of the checks, the hooks and CI. `docs/changes/dark-mode/` holds those of dark mode.
+- `docs/changes/` has a folder for each change, with its intent and its plan. The folder has the name of the branch.
 - `docs/STANDARDS.md` holds the coding guidelines. Each review checks the change against them.
 - `docs/IMPROVE.md` says how to improve the harness before each merge.
 - `npm run check` passes. It checks the code and runs every test, and no rule is switched off. ESLint leaves out `e2e/`, because Playwright needs a pattern that one of its rules refuses.
@@ -56,7 +56,7 @@ The toggle at the bottom of the sidebar changes the mode. Light mode is the defa
 - `e2e/mode.spec.ts` tests the toggle, the memory, the first frame and the dark colors. `e2e/quality.spec.ts` measures the contrast in both modes.
 - `docs/changes/dark-mode/` has screenshots of the dashboard and the pipeline in both modes.
 
-On January 2, 2027, we compared 27 screenshots of light mode with the same screenshots of `main`. Only the toggle was different. On the same day, we reviewed the `dark-mode` branch against `docs/REVIEW.md`. The review found nothing Important. It found two nits in the docs, and we corrected both.
+On January 2, 2027, we compared 27 screenshots of light mode with the same screenshots of `main`. Only the toggle was different.
 
 ## Limits
 
@@ -93,6 +93,13 @@ We reviewed the `harness` branch on the same day. We found no problem in the app
 | CI did not compare the gitleaks download with its checksum. | Nit | Fixed |
 | The name of a test promised a check of the date, but the test did not make it. | Nit | Fixed |
 | Two tests waited for a text of the drag library, so an upgrade could break them. | Nit | Fixed |
+
+We reviewed the `dark-mode` branch on January 2, 2027. We found no problem in the app. We found two problems in the docs, and fixed them both.
+
+| Problem | Level | State |
+|---|---|---|
+| `docs/spec.md` did not give the colors of the contact filter, the marked option of a list, the secondary button under the mouse, the outline of a field and the dotted lines of the funnel. | Nit | Fixed |
+| This file said that we had not reviewed the branch yet. | Nit | Fixed |
 
 ## Speed
 

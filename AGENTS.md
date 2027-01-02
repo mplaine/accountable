@@ -10,7 +10,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STANDARDS.md`: the coding guidelines. Read them before you write or change code or tests
 - `docs/STATUS.md`: what's done so far
 
-Update `docs/STATUS.md` when you finish a piece of work
+When you finish a piece of work, update `docs/STATUS.md`. Then search this file and the files directly in `docs/` for each fact that the work changed, and correct every place that states it. Make sure that `docs/spec.md` describes everything that you added, such as a new color.
 
 ## Checks
 
@@ -20,6 +20,8 @@ Use these while you work:
 
 - `npm run check:quick`: the same checks without the end-to-end tests
 - `npm run format`: fixes the formatting
+
+If you change a screen, look at it in light mode and in dark mode. If a surface can lie over another surface of the same color, make sure that its edge is visible. `docs/spec.md` lists the thin outlines under Surfaces.
 
 The tests start their own copy of Accountable, with their own ports and databases. If the user has Accountable open, leave it open.
 
