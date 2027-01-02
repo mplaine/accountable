@@ -1,5 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
-import { card, choose, column, expect, fieldDay, pickUp, row, test, type Page } from "./helpers";
+import {
+  addressOf,
+  card,
+  choose,
+  column,
+  expect,
+  fieldDay,
+  pickUp,
+  row,
+  test,
+  useMode,
+  type Page,
+} from "./helpers";
 
 /** Check the contrast of all text, and the names and roles of all controls. */
 async function check(page: Page, name: string, part = "body") {
@@ -32,11 +44,6 @@ const hasOutline = (page: Page) =>
       })
     );
   });
-
-/** The address of a record with this name. */
-async function addressOf(read: (path: string) => Promise<any>, kind: string, name: string) {
-  return `/${kind}/${(await read(`/${kind}`)).find((one: { name: string }) => one.name === name).id}`;
-}
 
 test("add, change and delete a record with the keyboard only", async ({ page }) => {
   await page.goto("/organizations");
@@ -179,90 +186,106 @@ test("the focus stays near when its control leaves the screen", async ({ page, a
   await expect(main).toBeFocused();
 });
 
-test("the contrast is enough on every screen", async ({ page, read, allow }) => {
-  allow(/404/);
-  const screens: [string, string][] = [
-    ["/", "open deals"],
-    ["/organizations", "25 organizations"],
-    ["/contacts", "60 contacts"],
-    ["/deals", "50 deals"],
-    ["/pipeline", "Clinic move"],
-    [await addressOf(read, "organizations", "Harbor Dental"), "Clinic move"],
-    [await addressOf(read, "contacts", "Theo Marchetti"), "Overdue"],
-    [await addressOf(read, "deals", "Clinic move"), "Overdue"],
-    ["/deals/99999", "This record no longer exists"],
-  ];
-  for (const [address, ready] of screens) {
-    await page.goto(address);
-    await expect(page.getByText(ready).first()).toBeVisible();
-    expect
-      .soft(
-        (await page.locator(".panel, h1").first().boundingBox())!.y,
-        `the space above ${address}`,
-      )
-      .toBeGreaterThan(10);
-    await check(page, address);
-  }
-});
+/** Without this check, a contrast test passes when the screen stays in the other mode. */
+const expectMode = (page: Page, mode: string) =>
+  expect(page.locator("html")).toHaveAttribute("data-mode", mode);
 
-test("the contrast is enough on every empty screen, and on a screen with no answer", async ({
-  page,
-  data,
-  allow,
-}) => {
-  data.empty();
-  for (const address of ["/", "/organizations", "/contacts", "/deals", "/pipeline"]) {
-    await page.goto(address);
-    await expect(page.getByText(/^No .* yet\.$/)).toBeVisible();
-    await check(page, `empty ${address}`);
-  }
-  allow(/ERR_FAILED/);
-  await page.route("**/api/deals", (route) => route.abort());
-  await page.goto("/deals");
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await check(page, "no answer");
-});
-
-test("the contrast is enough in every dialog and message", async ({ page, read, add }) => {
-  const contact = await add("contacts", { name: "Zoe Hart" });
-  await add("deals", {
-    name: "Kite tablets",
-    stage: "Negotiation",
-    value: 900,
-    contact_id: contact.id,
-    expected_close_date: fieldDay(90),
+for (const mode of ["light", "dark"] as const) {
+  test(`the contrast is enough on every screen, in ${mode} mode`, async ({ page, read, allow }) => {
+    await useMode(page, mode);
+    allow(/404/);
+    const screens: [string, string][] = [
+      ["/", "open deals"],
+      ["/organizations", "25 organizations"],
+      ["/contacts", "60 contacts"],
+      ["/deals", "50 deals"],
+      ["/pipeline", "Clinic move"],
+      [await addressOf(read, "organizations", "Harbor Dental"), "Clinic move"],
+      [await addressOf(read, "contacts", "Theo Marchetti"), "Overdue"],
+      [await addressOf(read, "deals", "Clinic move"), "Overdue"],
+      ["/deals/99999", "This record no longer exists"],
+    ];
+    for (const [address, ready] of screens) {
+      await page.goto(address);
+      await expect(page.getByText(ready).first()).toBeVisible();
+      expect
+        .soft(
+          (await page.locator(".panel, h1").first().boundingBox())!.y,
+          `the space above ${address}`,
+        )
+        .toBeGreaterThan(10);
+      await check(page, address);
+    }
+    await expectMode(page, mode);
   });
-  const dialog = "[role=dialog], [role=alertdialog]";
-  for (const [address, button] of [
-    ["/organizations", "Add organization"],
-    ["/contacts", "Add contact"],
-    ["/deals", "Add deal"],
-    [await addressOf(read, "deals", "Clinic move"), "Log activity"],
-  ]) {
-    await page.goto(address);
-    await page.getByRole("button", { name: button }).click();
+
+  test(`the contrast is enough on every empty screen, and on a screen with no answer, in ${mode} mode`, async ({
+    page,
+    data,
+    allow,
+  }) => {
+    await useMode(page, mode);
+    data.empty();
+    for (const address of ["/", "/organizations", "/contacts", "/deals", "/pipeline"]) {
+      await page.goto(address);
+      await expect(page.getByText(/^No .* yet\.$/)).toBeVisible();
+      await check(page, `empty ${address}`);
+    }
+    allow(/ERR_FAILED/);
+    await page.route("**/api/deals", (route) => route.abort());
+    await page.goto("/deals");
+    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+    await check(page, "no answer");
+    await expectMode(page, mode);
+  });
+
+  test(`the contrast is enough in every dialog and message, in ${mode} mode`, async ({
+    page,
+    read,
+    add,
+  }) => {
+    await useMode(page, mode);
+    const contact = await add("contacts", { name: "Zoe Hart" });
+    await add("deals", {
+      name: "Kite tablets",
+      stage: "Negotiation",
+      value: 900,
+      contact_id: contact.id,
+      expected_close_date: fieldDay(90),
+    });
+    const dialog = "[role=dialog], [role=alertdialog]";
+    for (const [address, button] of [
+      ["/organizations", "Add organization"],
+      ["/contacts", "Add contact"],
+      ["/deals", "Add deal"],
+      [await addressOf(read, "deals", "Clinic move"), "Log activity"],
+    ]) {
+      await page.goto(address);
+      await page.getByRole("button", { name: button }).click();
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.locator("[aria-invalid=true]").first()).toBeVisible();
+      await check(page, button, dialog);
+    }
+    await page.goto("/deals");
+    await page.getByRole("button", { name: "Edit Kite tablets" }).click();
+    await page.getByRole("button", { name: /^Main contact/ }).click();
+    await expect(page.getByRole("option").first()).toBeVisible();
+    await check(page, "the list of contacts", "[cmdk-root]");
+    await page.keyboard.press("Escape");
+    await page.getByRole("combobox", { name: "Stage" }).click();
+    await check(page, "the list of stages", "[role=listbox]");
+    await page.keyboard.press("Escape");
+    await choose(page, "Stage", "Won");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.locator("[aria-invalid=true]").first()).toBeVisible();
-    await check(page, button, dialog);
-  }
-  await page.goto("/deals");
-  await page.getByRole("button", { name: "Edit Kite tablets" }).click();
-  await page.getByRole("button", { name: /^Main contact/ }).click();
-  await expect(page.getByRole("option").first()).toBeVisible();
-  await check(page, "the list of contacts", "[cmdk-root]");
-  await page.keyboard.press("Escape");
-  await page.getByRole("combobox", { name: "Stage" }).click();
-  await check(page, "the list of stages", "[role=listbox]");
-  await page.keyboard.press("Escape");
-  await choose(page, "Stage", "Won");
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText(/^Deal won\./)).toBeVisible();
-  await expect(page.locator("[data-sonner-toast]")).toHaveCSS("opacity", "1");
-  await check(page, "the message about a new customer", "[data-sonner-toast]");
-  await page.getByRole("button", { name: "Delete Clinic move" }).click();
-  await expect(page.getByRole("alertdialog")).toBeVisible();
-  await check(page, "Delete", "[role=alertdialog]");
-});
+    await expect(page.getByText(/^Deal won\./)).toBeVisible();
+    await expect(page.locator("[data-sonner-toast]")).toHaveCSS("opacity", "1");
+    await check(page, "the message about a new customer", "[data-sonner-toast]");
+    await page.getByRole("button", { name: "Delete Clinic move" }).click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    await check(page, "Delete", "[role=alertdialog]");
+    await expectMode(page, mode);
+  });
+}
 
 /** The pairs of texts that touch each other, and the texts that leave the window at the side. */
 const faults = (page: Page) =>

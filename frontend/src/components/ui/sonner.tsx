@@ -5,18 +5,17 @@ import { Toaster as Sonner, toast } from "sonner";
 export function Toaster() {
   return (
     <Sonner
-      theme="light"
       position="bottom-right"
       duration={6000}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
-        error: <TriangleAlertIcon className="size-4 text-raspberry" />,
+        error: <TriangleAlertIcon className="size-4 text-alert" />,
       }}
       toastOptions={{
         unstyled: true,
         classNames: {
           toast:
-            "flex w-88 items-start gap-3 rounded-xl bg-white p-4 text-sm font-medium text-midnight shadow-xl ring-1 ring-sea-mist wrap-anywhere",
+            "flex w-88 items-start gap-3 rounded-xl bg-panel p-4 text-sm font-medium text-ink shadow-xl ring-1 ring-edge wrap-anywhere",
           icon: "mt-0.5 shrink-0",
         },
       }}

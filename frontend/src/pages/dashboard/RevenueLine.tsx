@@ -3,7 +3,7 @@ import type { DashboardData } from "@/api";
 import { month, shortMoney } from "@/lib/format";
 import { useWidth } from "@/lib/useWidth";
 
-const INK = "var(--color-midnight)";
+const WON = "var(--color-won)";
 const still = { type: "linear", isAnimationActive: false } as const;
 
 /** The revenue won each month. A dashed line leads to the current month, because the month is not over. */
@@ -49,7 +49,7 @@ export function RevenueLine({ months }: { months: DashboardData["won_months"] })
                   x={x}
                   y={Number(y) + 33 + (index % 2) * drop}
                   className="mono text-[12px] tracking-[-0.04em]"
-                  fill={INK}
+                  fill="var(--color-ink)"
                 >
                   {shortMoney(months[index].value)}
                 </text>
@@ -60,22 +60,22 @@ export function RevenueLine({ months }: { months: DashboardData["won_months"] })
             {...still}
             dataKey="value"
             stroke="none"
-            fill={INK}
+            fill={WON}
             fillOpacity={0.07}
             activeDot={false}
           />
           <Line
             {...still}
             dataKey="past"
-            stroke={INK}
+            stroke={WON}
             strokeWidth={2.5}
-            dot={{ r: 5, fill: INK, stroke: "#fff", strokeWidth: 2 }}
+            dot={{ r: 5, fill: WON, stroke: "var(--color-panel)", strokeWidth: 2 }}
             activeDot={false}
           />
           <Line
             {...still}
             dataKey="now"
-            stroke={INK}
+            stroke={WON}
             strokeWidth={2.5}
             strokeDasharray="2 6"
             strokeLinecap="round"
@@ -87,8 +87,8 @@ export function RevenueLine({ months }: { months: DashboardData["won_months"] })
                   cx={cx}
                   cy={cy}
                   r={5}
-                  fill="#fff"
-                  stroke={INK}
+                  fill="var(--color-panel)"
+                  stroke={WON}
                   strokeWidth={2}
                 />
               ) : (

@@ -3,13 +3,13 @@
 The MVP works, and it covers all ten phases of `docs/changes/mvp/plan.md`. The project owner now uses the app and decides whether it is ready.
 
 - `docs/spec.md` describes the whole product as it is today.
-- `docs/changes/` has a folder for each change, with its intent and its plan. `docs/changes/mvp/` holds those of the MVP, and `docs/changes/harness/` holds those of the checks, the hooks and CI.
+- `docs/changes/` has a folder for each change, with its intent and its plan. `docs/changes/mvp/` holds those of the MVP, and `docs/changes/harness/` holds those of the checks, the hooks and CI. `docs/changes/dark-mode/` holds those of dark mode.
 - `docs/STANDARDS.md` holds the coding guidelines. Each review checks the change against them.
 - `docs/IMPROVE.md` says how to improve the harness before each merge.
 - `npm run check` passes. It checks the code and runs every test, and no rule is switched off. ESLint leaves out `e2e/`, because Playwright needs a pattern that one of its rules refuses.
 - Three hooks run on their own: one before each commit, and two in Claude Code. GitHub Actions runs the checks on each push. `docs/TECH_STACK.md` describes them.
 - `docs/mockups/` holds four mockups. The app follows `d-combined.html`.
-- The dashboard and the pipeline match that mockup, except in two places where `docs/spec.md` decides. Links in the dashboard lists are blue with an underline, and the revenue chart shows `$14.2K` and not `$14K`.
+- In light mode, the dashboard and the pipeline match that mockup, except in two places where `docs/spec.md` decides. Links in the dashboard lists are blue with an underline, and the revenue chart shows `$14.2K` and not `$14K`.
 
 ## Set up Accountable
 
@@ -45,6 +45,18 @@ If port 5173 or port 8000 is in use, the command stops and names the port.
 `npm run check` and `npm test` each take about one minute. They also fail if someone leaves a `test.only` in a test file, because that would hide the other tests. The tests use their own databases in the temporary folder of the computer, so they never change your data. They also work while Accountable runs, because they use ports 5183 to 5185 and 8010 to 8012. Two runs of `npm run check` cannot overlap, because they need the same ports. `npm run check:quick` can overlap with any run.
 
 Set `ACCOUNTABLE_DB` to the path of a file if you want another database.
+
+## Dark mode
+
+The toggle at the bottom of the sidebar changes the mode. Light mode is the default. The browser remembers the mode, so a different browser starts in light mode.
+
+- `frontend/src/index.css` holds every color as a token. A token with one job, such as `panel`, has a value for each mode.
+- `frontend/src/lib/mode.ts` reads, shows and stores the mode. No other file of the app uses the local storage.
+- `mode.test.ts` and `Sidebar.test.tsx` test the stored mode and the toggle.
+- `e2e/mode.spec.ts` tests the toggle, the memory, the first frame and the dark colors. `e2e/quality.spec.ts` measures the contrast in both modes.
+- `docs/changes/dark-mode/` has screenshots of the dashboard and the pipeline in both modes.
+
+On January 2, 2027, we compared 27 screenshots of light mode with the same screenshots of `main`. Only the toggle was different. We have not reviewed the `dark-mode` branch against `docs/REVIEW.md` yet.
 
 ## Limits
 

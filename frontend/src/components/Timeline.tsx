@@ -121,10 +121,10 @@ function FollowUp({ activity, date }: { activity: Activity; date: string }) {
   return (
     <div className="mt-2 flex items-center gap-2.5">
       <DoneBox activity={activity} />
-      <span className={overdue ? "font-semibold text-raspberry" : "text-quiet"}>
+      <span className={overdue ? "font-semibold text-alert" : "text-quiet"}>
         Follow up <span className="mono ml-0.5">{day(date)}</span>
       </span>
-      {overdue && <span className="font-semibold text-raspberry">Overdue</span>}
+      {overdue && <span className="font-semibold text-alert">Overdue</span>}
       {activity.done && <span className="text-quiet">Done</span>}
     </div>
   );

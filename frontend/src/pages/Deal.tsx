@@ -61,7 +61,7 @@ export function Deal({ id }: { id: number }) {
                     [
                       isClosed(deal.stage) ? "Closed" : "Expected close",
                       date && (
-                        <span className={late ? "mono font-semibold text-raspberry" : "mono"}>
+                        <span className={late ? "mono font-semibold text-alert" : "mono"}>
                           {day(date)}
                         </span>
                       ),

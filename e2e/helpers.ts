@@ -75,6 +75,15 @@ export const test = base.extend<Fixtures>({
   },
 });
 
+/** Store a mode each time the page opens. A reload stores it again, so a test of the memory uses the toggle. */
+export const useMode = (page: Page, mode: "light" | "dark") =>
+  page.addInitScript((mode) => localStorage.setItem("accountable-mode", mode), mode);
+
+/** The address of a record with this name. */
+export async function addressOf(read: (path: string) => Promise<any>, kind: string, name: string) {
+  return `/${kind}/${(await read(`/${kind}`)).find((one: { name: string }) => one.name === name).id}`;
+}
+
 /** The row of a table that holds a name. */
 export const row = (page: Page, name: string) =>
   page.getByRole("row").filter({ has: page.getByRole("link", { name, exact: true }) });

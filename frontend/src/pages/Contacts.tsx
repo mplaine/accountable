@@ -73,7 +73,7 @@ export function Contacts() {
             type="button"
             aria-pressed={status === one}
             onClick={() => setStatus(one)}
-            className="rounded-md px-3 py-1 font-medium text-midnight aria-pressed:bg-white aria-pressed:font-semibold"
+            className="rounded-md px-3 py-1 font-medium text-ink aria-pressed:bg-panel aria-pressed:font-semibold"
           >
             {one ?? "All"} <span className="mono text-[13px] font-normal">{count(one)}</span>
           </button>

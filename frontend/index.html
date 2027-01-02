@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width" />
     <title>Accountable</title>
     <link rel="icon" href="/favicon.svg" />
+    <!-- The browser waits for this script before the first frame, so it never shows a white screen in dark mode. -->
+    <script type="module" blocking="render" src="/src/main.tsx"></script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

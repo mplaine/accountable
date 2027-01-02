@@ -10,8 +10,8 @@ const buttonVariants = cva(
       variant: {
         default: "bg-sea-green font-semibold text-midnight hover:bg-sea-green/85",
         destructive: "bg-raspberry font-semibold text-white hover:bg-raspberry/90",
-        secondary: "bg-page text-midnight hover:bg-sea-mist",
-        ghost: "text-midnight hover:bg-page",
+        secondary: "bg-page text-ink hover:bg-hover",
+        ghost: "text-ink hover:bg-page",
         link: "link",
       },
       size: {

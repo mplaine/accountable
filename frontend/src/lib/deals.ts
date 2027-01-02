@@ -2,12 +2,12 @@ import type { Deal, Stage } from "@/api";
 
 /** The stages in their order, with the probability that a deal takes when it enters each one. */
 export const STAGES: { name: Stage; usual: number; color: string; ink: string }[] = [
-  { name: "New", usual: 5, color: "#06D6A0", ink: "#073B4C" },
-  { name: "Qualified", usual: 20, color: "#FFC145", ink: "#073B4C" },
-  { name: "Proposal", usual: 40, color: "#F78C6B", ink: "#073B4C" },
-  { name: "Negotiation", usual: 70, color: "#0F789B", ink: "#FFFFFF" },
-  { name: "Won", usual: 100, color: "#073B4C", ink: "#FFFFFF" },
-  { name: "Lost", usual: 0, color: "#CDD8DB", ink: "#073B4C" },
+  { name: "New", usual: 5, color: "var(--color-sea-green)", ink: "var(--color-midnight)" },
+  { name: "Qualified", usual: 20, color: "var(--color-marigold)", ink: "var(--color-midnight)" },
+  { name: "Proposal", usual: 40, color: "var(--color-coral)", ink: "var(--color-midnight)" },
+  { name: "Negotiation", usual: 70, color: "var(--color-cerulean)", ink: "var(--color-white)" },
+  { name: "Won", usual: 100, color: "var(--color-won)", ink: "var(--color-won-ink)" },
+  { name: "Lost", usual: 0, color: "var(--color-lost)", ink: "var(--color-lost-ink)" },
 ];
 
 export const stageOf = (name: Stage) => STAGES.find((stage) => stage.name === name)!;

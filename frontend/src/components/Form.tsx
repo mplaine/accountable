@@ -64,7 +64,7 @@ export function FormDialog({ title, onSave, onClose, children }: Props) {
         <form ref={form} noValidate onSubmit={save} className="mt-5 grid gap-4">
           <Errors value={errors}>{children}</Errors>
           <div className="mt-2 flex items-center justify-end gap-2">
-            <p role="alert" className="mr-auto text-raspberry">
+            <p role="alert" className="mr-auto text-alert">
               {message}
             </p>
             <Button variant="secondary" onClick={onClose}>
@@ -123,7 +123,7 @@ export function Field({ name, label, problem, children }: FieldProps) {
         "data-problem": problem,
       })}
       {error && (
-        <p id={`${id}-error`} className="text-[13px] text-raspberry">
+        <p id={`${id}-error`} className="text-[13px] text-alert">
           {error}
         </p>
       )}

@@ -22,4 +22,6 @@ afterEach(() => {
   // The messages live outside React, so the next test would show them again.
   toast.dismiss();
   vi.restoreAllMocks();
+  localStorage.clear();
+  delete document.documentElement.dataset.mode;
 });

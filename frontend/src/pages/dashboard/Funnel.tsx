@@ -51,7 +51,7 @@ export function Funnel({ steps }: { steps: DashboardData["funnel"] }) {
                   x2={width - 162 - text.length * 8.4}
                   y1={middle}
                   y2={middle}
-                  stroke="#A9BABF"
+                  stroke="var(--color-dots)"
                   strokeWidth={1.5}
                   strokeLinecap="round"
                   strokeDasharray="0 5"

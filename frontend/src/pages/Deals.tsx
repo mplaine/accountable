@@ -14,9 +14,7 @@ function CloseDate({ deal }: { deal: Deal }) {
   const late = isLate(deal, today());
   return (
     <span className="flex flex-wrap items-center gap-x-2">
-      <span className={late ? "mono font-semibold text-raspberry" : "mono"}>
-        {date && day(date)}
-      </span>
+      <span className={late ? "mono font-semibold text-alert" : "mono"}>{date && day(date)}</span>
       {late && <Late />}
     </span>
   );

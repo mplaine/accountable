@@ -63,7 +63,7 @@ export function FollowUps({ groups }: { groups: DashboardData["follow_ups"] }) {
   const list = (name: string, rows: Activity[]) =>
     rows.length > 0 && (
       <div className="mt-5">
-        <h3 className={name === "Overdue" ? "mb-1 text-raspberry" : "mb-1"}>{name}</h3>
+        <h3 className={name === "Overdue" ? "mb-1 text-alert" : "mb-1"}>{name}</h3>
         <ul aria-label={name}>
           {rows.map((activity) => (
             <li
@@ -77,7 +77,7 @@ export function FollowUps({ groups }: { groups: DashboardData["follow_ups"] }) {
                 <Owner entry={activity} />
               </div>
               <span
-                className={`mono text-[12.5px] tracking-[-0.02em] ${name === "Overdue" ? "font-semibold text-raspberry" : "text-quiet"}`}
+                className={`mono text-[12.5px] tracking-[-0.02em] ${name === "Overdue" ? "font-semibold text-alert" : "text-quiet"}`}
               >
                 {day(activity.follow_up_date!)}
               </span>

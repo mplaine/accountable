@@ -55,7 +55,7 @@ export function DeleteDialog({ kind, id, ask, onClose, onDeleted }: Props) {
       <DialogContent role="alertdialog">
         <DialogTitle>{question.data?.title ?? "This record cannot be deleted now"}</DialogTitle>
         <DialogDescription>{question.data?.detail ?? question.error?.message}</DialogDescription>
-        <p role="alert" className="mt-2 text-raspberry empty:hidden">
+        <p role="alert" className="mt-2 text-alert empty:hidden">
           {problem}
         </p>
         <DialogFooter>

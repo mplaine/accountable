@@ -99,7 +99,7 @@ function Column({ name, color, ink, cards, today, onAdd }: ColumnProps) {
       <Button
         variant="ghost"
         size="text"
-        className="m-1.5 gap-1.5 p-[7px] hover:bg-white"
+        className="m-1.5 gap-1.5 p-[7px] hover:bg-panel"
         onClick={() => onAdd(name)}
         aria-label={`Add deal in ${name}`}
       >
@@ -179,8 +179,8 @@ const Card = memo(function Card({
     >
       <div
         className={cn(
-          "rounded-[10px] bg-white p-2.5 group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-midnight",
-          dragging && "shadow-xl",
+          "rounded-[10px] bg-panel p-2.5 group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-ink",
+          dragging && "shadow-xl ring-1 ring-dark-edge",
         )}
       >
         <Link
@@ -198,7 +198,7 @@ const Card = memo(function Card({
           <strong className="text-[13px] font-semibold min-[1400px]:text-[14px]">
             {money(deal.value)}
           </strong>
-          <span className={late ? "font-semibold text-raspberry" : "text-quiet"}>
+          <span className={late ? "font-semibold text-alert" : "text-quiet"}>
             {date && day(date)}
           </span>
         </p>

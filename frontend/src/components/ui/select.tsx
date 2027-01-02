@@ -34,7 +34,7 @@ export function SelectContent({
         position="popper"
         sideOffset={4}
         className={cn(
-          "z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-y-auto rounded-[10px] bg-white p-1 shadow-xl ring-1 ring-sea-mist",
+          "z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-y-auto rounded-[10px] bg-panel p-1 shadow-xl ring-1 ring-edge",
           className,
         )}
         {...props}

@@ -23,5 +23,5 @@ export const STATUSES: readonly Status[] = ["Lead", "Qualified", "Customer"];
 const fills = { Lead: "bg-sea-green", Qualified: "bg-marigold", Customer: "bg-coral" };
 
 export const StatusBadge = ({ status }: { status: Status }) => (
-  <span className={`${badge} ${fills[status]}`}>{status}</span>
+  <span className={`${badge} ${fills[status]} text-midnight`}>{status}</span>
 );

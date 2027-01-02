@@ -116,7 +116,7 @@ export function RecordTable<Row extends { id: number; name: string }>(props: Pro
                     <button
                       type="button"
                       onClick={() => header.column.toggleSorting()}
-                      className="inline-flex items-center gap-1 text-[13px] font-medium text-quiet hover:text-midnight"
+                      className="inline-flex items-center gap-1 text-[13px] font-medium text-quiet hover:text-ink"
                     >
                       {columns[index].header}
                       {sorted === "asc" && <ArrowUp className="size-3.5" aria-hidden />}

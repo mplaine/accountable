@@ -16,20 +16,39 @@
   --color-raspberry: #c63b5c;
   --color-midnight: #073b4c;
   --color-sea-mist: #cdd8db;
-  --color-page: #f0f4f5;
-  --color-lane: #e1e9eb;
-  --color-quiet: #456672;
+  --color-gray: #456672;
   /* The outline of a field. It measures 3.3:1 on white. */
   --color-field: #7a929b;
+
+  /* Each token below has one job. The first value is for light mode, and the second is for dark mode. */
+  --color-ink: light-dark(var(--color-midnight), var(--color-sea-mist));
+  --color-quiet: light-dark(var(--color-gray), #92a9b0);
+  --color-link: light-dark(var(--color-cerulean), #58adc9);
+  --color-alert: light-dark(var(--color-raspberry), #ef476f);
+  --color-page: light-dark(#f0f4f5, #04232e);
+  --color-panel: light-dark(white, black);
+  --color-lane: light-dark(#e1e9eb, var(--color-midnight));
+  --color-hover: light-dark(var(--color-sea-mist), var(--color-midnight));
+  --color-edge: light-dark(var(--color-sea-mist), var(--color-gray));
+  --color-dark-edge: light-dark(transparent, var(--color-gray));
+  --color-dots: light-dark(#a9babf, var(--color-gray));
+  --color-won: light-dark(var(--color-midnight), var(--color-sea-mist));
+  --color-won-ink: light-dark(white, var(--color-midnight));
+  --color-lost: light-dark(var(--color-sea-mist), var(--color-gray));
+  --color-lost-ink: light-dark(var(--color-midnight), white);
 }
 
 @layer base {
+  /* This one rule changes every token. The date fields and the scroll bars of Chrome follow it too. */
+  [data-mode="dark"] {
+    color-scheme: dark;
+  }
   html {
     background: var(--color-page);
   }
   body {
     font: 400 14px/1.45 var(--font-sans);
-    color: var(--color-midnight);
+    color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
   }
   h1,
@@ -46,7 +65,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-midnight);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -58,12 +77,12 @@
     font-variant-ligatures: none;
   }
   .panel {
-    background: #fff;
+    background: var(--color-panel);
     border-radius: 16px;
     padding: 22px 24px;
   }
   .link {
-    color: var(--color-cerulean);
+    color: var(--color-link);
     text-underline-offset: 3px;
   }
   .link:hover {

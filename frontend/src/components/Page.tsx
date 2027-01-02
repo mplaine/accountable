@@ -29,10 +29,10 @@ export function RecordHeader({ list, name, badges, onEdit, onDelete }: HeaderPro
           {badges && <div className="mt-2 flex gap-2">{badges}</div>}
         </div>
         <div className="flex gap-2">
-          <Button variant="secondary" className="bg-white" onClick={onEdit}>
+          <Button variant="secondary" className="bg-panel" onClick={onEdit}>
             <Pencil aria-hidden /> Edit
           </Button>
-          <Button variant="secondary" className="bg-white" onClick={onDelete}>
+          <Button variant="secondary" className="bg-panel" onClick={onDelete}>
             <Trash2 aria-hidden /> Delete
           </Button>
         </div>

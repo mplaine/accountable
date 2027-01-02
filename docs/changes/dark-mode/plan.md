@@ -75,7 +75,7 @@ These tokens keep one value: `sea-green`, `marigold`, `coral`, `cerulean`, `rasp
 | `lane` | `#E1E9EB` | Midnight | Pipeline columns, the contact filter, and the marked option of a list |
 | `hover` | Sea Mist | Midnight | A secondary button under the mouse |
 | `edge` | Sea Mist | Gray | The outline of an open list or a message |
-| `dialog-edge` | Transparent | Gray | The outline of a dialog |
+| `dark-edge` | Transparent | Gray | The outline of a dialog or a dragged card |
 | `dots` | `#A9BABF` | Gray | The dotted lines of the funnel |
 | `won`, `won-ink` | Midnight, White | Sea Mist, Midnight | The fill of Won and the text on it, and the charts of won deals |
 | `lost`, `lost-ink` | Sea Mist, Midnight | Gray, White | The fill of Lost and the text on it |
@@ -111,7 +111,7 @@ In this table and in `index.css`, `cerulean` and `raspberry` are the dark forms 
 4. Write `mode.ts`. Call `showMode(storedMode())` in `main.tsx`, before `createRoot`.
 5. Move the script in `index.html` to the head, and add `blocking="render"`. The attribute works only in the head.
 6. Give the tokens their dark values, and add the rule for `data-mode`.
-7. Give the dialog an outline of 1 px in `dialog-edge`. It is a ring, so it does not change the size of the dialog.
+7. Give the dialog and the dragged card an outline of 1 px in `dark-edge`. It is a ring, so it does not change their size.
 8. Run `npm run check`.
 
 ### Phase 3: the toggle
@@ -179,7 +179,7 @@ The existing unit tests stay as they are.
 | | Every screen has the toggle: the five sections, the three records and a record that does not exist. | G12 |
 | | A different browser starts in light mode. A tab that is already open changes after a refresh. | G13 |
 | | The first frame already has the dark page background. | G13 |
-| | In dark mode, these parts have the colors of the spec: Won in the funnel, both charts, the Won and Lost columns, a card, a dialog with its outline, an open list and a message. | G12, Look |
+| | In dark mode, these parts have the colors of the spec: Won in the funnel, both charts, the Won and Lost columns, a card, a dialog with its outline, a dragged card with its outline, an open list and a message. | G12, Look |
 | `quality.spec.ts` | The contrast is enough on every screen, in light mode and in dark mode. | Q3 |
 | | The contrast is enough on every empty screen, and on a screen with no answer, in both modes. | Q3 |
 | | The contrast is enough in every dialog and message, in both modes. | Q3 |

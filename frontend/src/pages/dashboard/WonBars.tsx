@@ -35,7 +35,7 @@ export function WonBars({ months }: { months: DashboardData["won_months"] }) {
           {/* Recharts writes no label for a bar with no height, so a zero gets a height that nobody can see. */}
           <Bar
             dataKey="count"
-            fill="var(--color-midnight)"
+            fill="var(--color-won)"
             radius={[5, 5, 0, 0]}
             barSize={Math.min(22, width / 12 - 8)}
             minPointSize={0.01}
@@ -46,7 +46,7 @@ export function WonBars({ months }: { months: DashboardData["won_months"] }) {
               position="top"
               offset={8}
               className="mono text-[13px]"
-              fill="var(--color-midnight)"
+              fill="var(--color-ink)"
             />
           </Bar>
         </BarChart>

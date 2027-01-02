@@ -15,7 +15,7 @@ export function PopoverContent({
         align="start"
         sideOffset={4}
         className={cn(
-          "z-50 w-(--radix-popover-trigger-width) rounded-[10px] bg-white shadow-xl ring-1 ring-sea-mist",
+          "z-50 w-(--radix-popover-trigger-width) rounded-[10px] bg-panel shadow-xl ring-1 ring-edge",
           className,
         )}
         {...props}
